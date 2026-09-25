@@ -4,7 +4,8 @@ import Home from "../pages/Home";
 import AdminDashboard from "../components/Dashboard";
 import ProtectedRoute from "../Shared/ProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
-import ProjectDetails from "../components/Home/ProjectDetails";
+import ProjectDetails from "../components/Project-Details/ProjectDetails";
+
 
 export const router = createBrowserRouter([
   {

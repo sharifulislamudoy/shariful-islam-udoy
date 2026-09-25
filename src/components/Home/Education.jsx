@@ -1,186 +1,246 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { GraduationCap, Calendar, MapPin, Award, BookOpen } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import {
+  GraduationCap,
+  Calendar,
+  MapPin,
+  Award,
+  BookOpen,
+} from 'lucide-react';
+
+const educationData = [
+  {
+    degree: 'Bachelor of Science in Mathematics',
+    institution: 'Dhaka College',
+    duration: '2022 - Present',
+    location: 'Dhaka, Bangladesh',
+    description:
+      'Specializing in Applied Mathematics and Computational Methods. Relevant coursework includes Advanced Calculus, Linear Algebra, Probability Theory, and Numerical Analysis.',
+    icon: GraduationCap,
+    color: 'from-blue-500 to-cyan-500',
+  },
+  {
+    degree: 'Higher Secondary Certificate (HSC)',
+    institution: 'R.K Chowdhury University & College',
+    duration: '2019 - 2021',
+    location: 'Dhaka, Bangladesh',
+    description:
+      'Science Group with focus on Physics, Chemistry, and Higher Mathematics. Achieved perfect GPA with distinction in Mathematics.',
+    icon: Award,
+    color: 'from-purple-500 to-pink-500',
+  },
+  {
+    degree: 'Secondary School Certificate (SSC)',
+    institution: 'Jurain Ashraf Master Adasha High School',
+    duration: '2017 - 2019',
+    location: 'Dhaka, Bangladesh',
+    description:
+      'Science Group with outstanding performance in Mathematics and Computer Science. Received General Scholarship for academic excellence.',
+    icon: BookOpen,
+    color: 'from-green-500 to-emerald-500',
+  },
+];
+
+const EducationHeader = () => (
+  <div className="text-center">
+    <h2 className="mb-3 text-4xl font-bold md:text-5xl">
+      <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+        Education
+      </span>
+    </h2>
+
+    <div className="mx-auto h-1 w-24 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500" />
+
+    <p className="mx-auto mt-4 max-w-2xl text-base text-gray-300 md:text-lg">
+      My academic journey and continuous learning path in the field of
+      Mathematics and Computer Science.
+    </p>
+  </div>
+);
+
+const EducationCard = ({ edu }) => {
+  const Icon = edu.icon;
+
+  return (
+    <div className="group relative h-full overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${edu.color} opacity-5 transition-opacity duration-300 group-hover:opacity-10`}
+      />
+
+      <div className="relative z-10">
+        <div
+          className={`mb-4 flex h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-r ${edu.color} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}
+        >
+          <Icon className="text-white" size={28} />
+        </div>
+
+        <h3 className="mb-2 text-xl font-bold text-white">
+          {edu.degree}
+        </h3>
+
+        <p className="mb-4 font-semibold text-blue-400">
+          {edu.institution}
+        </p>
+
+        <div className="mb-4 space-y-3">
+          <div className="flex items-center gap-2 text-gray-300">
+            <Calendar
+              size={16}
+              className="shrink-0 text-cyan-400"
+            />
+            <span className="text-sm">{edu.duration}</span>
+          </div>
+
+          <div className="flex items-center gap-2 text-gray-300">
+            <MapPin
+              size={16}
+              className="shrink-0 text-blue-400"
+            />
+            <span className="text-sm">{edu.location}</span>
+          </div>
+        </div>
+
+        <p className="text-sm leading-relaxed text-gray-400">
+          {edu.description}
+        </p>
+      </div>
+    </div>
+  );
+};
 
 const Education = () => {
-    const [ref, inView] = useInView({
-        threshold: 0.1,
-        triggerOnce: true
-    });
+  const scrollSectionRef = useRef(null);
 
-    const educationData = [
-        {
-            degree: "Bachelor of Science in Mathematics",
-            institution: "Dhaka College",
-            duration: "2022 - Present",
-            location: "Dhaka, Bangladesh",
-            description: "Specializing in Applied Mathematics and Computational Methods. Relevant coursework includes Advanced Calculus, Linear Algebra, Probability Theory, and Numerical Analysis.",
-            icon: GraduationCap,
-            color: "from-blue-500 to-cyan-500"
-        },
-        {
-            degree: "Higher Secondary Certificate (HSC)",
-            institution: "R.K Chowdhury University & College",
-            duration: "2019 - 2021",
-            location: "Dhaka, Bangladesh",
-            description: "Science Group with focus on Physics, Chemistry, and Higher Mathematics. Achieved perfect GPA with distinction in Mathematics.",
-            icon: Award,
-            color: "from-purple-500 to-pink-500"
-        },
-        {
-            degree: "Secondary School Certificate (SSC)",
-            institution: "Jurain Ashraf Master Adasha High School",
-            duration: "2017 - 2019",
-            location: "Dhaka, Bangladesh",
-            description: "Science Group with outstanding performance in Mathematics and Computer Science. Received General Scholarship for academic excellence.",
-            icon: BookOpen,
-            color: "from-green-500 to-emerald-500"
+  const { scrollYProgress } = useScroll({
+    target: scrollSectionRef,
+    offset: ['start start', 'end end'],
+  });
+
+  /*
+    Section height: 500vh
+    Sticky অংশে scroll করার জায়গা: 400vh
+
+    0–25%   → প্রথম card ডান থেকে বাম slot-এ
+    25–50%  → দ্বিতীয় card ডান থেকে মাঝের slot-এ
+    50–75%  → তৃতীয় card ডান থেকে ডান slot-এ
+    75–100% → তিনটি card একসঙ্গে দেখা যাবে
+  */
+
+  const firstX = useTransform(
+    scrollYProgress,
+    [0, 0.25],
+    ['100vw', '0vw']
+  );
+  const firstOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.06],
+    [0, 1]
+  );
+
+  const secondX = useTransform(
+    scrollYProgress,
+    [0.25, 0.5],
+    ['100vw', '0vw']
+  );
+  const secondOpacity = useTransform(
+    scrollYProgress,
+    [0.25, 0.31],
+    [0, 1]
+  );
+
+  const thirdX = useTransform(
+    scrollYProgress,
+    [0.5, 0.75],
+    ['100vw', '0vw']
+  );
+  const thirdOpacity = useTransform(
+    scrollYProgress,
+    [0.5, 0.56],
+    [0, 1]
+  );
+
+  const cardAnimations = [
+    { x: firstX, opacity: firstOpacity },
+    { x: secondX, opacity: secondOpacity },
+    { x: thirdX, opacity: thirdOpacity },
+  ];
+
+  return (
+    <div id="education">
+      <style>{`
+        .education-stacked {
+          display: block;
         }
-    ];
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.2
-            }
+        .education-scroll {
+          display: none;
         }
-    };
 
-    const itemVariants = {
-        hidden: { opacity: 0, y: 30 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: {
-                duration: 0.6,
-                ease: "easeOut"
-            }
+        @media (min-width: 1024px) and (min-height: 680px) {
+          .education-stacked {
+            display: none;
+          }
+
+          .education-scroll {
+            display: block;
+          }
         }
-    };
+      `}</style>
 
-    const cardVariants = {
-        hidden: { opacity: 0, scale: 0.9 },
-        visible: {
-            opacity: 1,
-            scale: 1,
-            transition: {
-                duration: 0.5,
-                ease: "easeOut"
-            }
-        },
-        hover: {
-            scale: 1.02,
-            y: -5,
-            transition: {
-                duration: 0.3,
-                ease: "easeInOut"
-            }
-        }
-    };
+      {/* Mobile এবং কম উচ্চতার screen */}
+      <section className="education-stacked overflow-x-hidden bg-gradient-to-br from-gray-900 via-black to-gray-900 px-5 py-20">
+        <div className="mx-auto max-w-2xl">
+          <EducationHeader />
 
-    return (
-        <motion.section
-            id="education"
-            ref={ref}
-            initial="hidden"
-            animate={inView ? "visible" : "hidden"}
-            variants={containerVariants}
-            className=" py-35 lg:px-13 bg-gradient-to-br from-gray-900 via-black to-gray-900"
-        >
-            <div className="w-11/12 mx-auto">
-                {/* Section Header */}
+          <div className="mt-10">
+            {educationData.map((edu) => (
+              <div
+                key={edu.degree}
+                className="flex min-h-[100svh] items-center py-10"
+              >
                 <motion.div
-                    variants={itemVariants}
-                    className="text-center mb-16"
+                  className="w-full"
+                  initial={{ opacity: 0, x: 120 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{
+                    duration: 0.65,
+                    ease: 'easeOut',
+                  }}
                 >
-                    <motion.h2
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={inView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        className="text-4xl md:text-5xl font-bold mb-4"
-                    >
-                        <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                            Education
-                        </span>
-                    </motion.h2>
-                    <motion.div
-                        initial={{ opacity: 0, width: 0 }}
-                        animate={inView ? { opacity: 1, width: 100 } : {}}
-                        transition={{ duration: 0.8, delay: 0.5 }}
-                        className="h-1 bg-gradient-to-r from-blue-500 to-cyan-500 mx-auto rounded-full w-24"
-                    />
-                    <motion.p
-                        variants={itemVariants}
-                        className="text-lg text-gray-300 mt-6 max-w-2xl mx-auto"
-                    >
-                        My academic journey and continuous learning path in the field of 
-                        Mathematics and Computer Science.
-                    </motion.p>
+                  <EducationCard edu={edu} />
                 </motion.div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                {/* Education Grid */}
+      {/* Desktop: এক screen scroll-এ একটি card */}
+      <section
+        ref={scrollSectionRef}
+        className="education-scroll relative h-[500vh] bg-gradient-to-br from-gray-900 via-black to-gray-900"
+      >
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 py-5 xl:px-13">
+          <div className="mx-auto w-full max-w-7xl">
+            <EducationHeader />
+
+            <div className="mt-9 grid grid-cols-3 items-stretch gap-5 xl:gap-6">
+              {educationData.map((edu, index) => (
                 <motion.div
-                    variants={containerVariants}
-                    className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8 mb-16"
+                  key={edu.degree}
+                  style={cardAnimations[index]}
+                  className="h-full"
                 >
-                    {educationData.map((edu, index) => (
-                        <motion.div
-                            key={index}
-                            variants={cardVariants}
-                            whileHover="hover"
-                            className="group"
-                        >
-                            <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700 hover:border-blue-500/30 transition-all duration-300 h-full relative overflow-hidden">
-                                {/* Background Gradient */}
-                                <div className={`absolute inset-0 bg-gradient-to-br ${edu.color} opacity-5 group-hover:opacity-10 transition-opacity duration-300`} />
-                                
-                                {/* Icon */}
-                                <motion.div
-                                    whileHover={{ scale: 1.1, rotate: 5 }}
-                                    className={`w-14 h-14 rounded-lg bg-gradient-to-r ${edu.color} p-3 mb-4 relative z-10`}
-                                >
-                                    <edu.icon className="text-white" size={28} />
-                                </motion.div>
-
-                                {/* Degree & Institution */}
-                                <h3 className="text-xl font-bold text-white mb-2 relative z-10">
-                                    {edu.degree}
-                                </h3>
-                                <p className="text-blue-400 font-semibold mb-4 relative z-10">
-                                    {edu.institution}
-                                </p>
-
-                                {/* Details */}
-                                <div className="space-y-3 mb-4 relative z-10">
-                                    <div className="flex items-center gap-2 text-gray-300">
-                                        <Calendar size={16} className="text-cyan-400" />
-                                        <span className="text-sm">{edu.duration}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2 text-gray-300">
-                                        <MapPin size={16} className="text-blue-400" />
-                                        <span className="text-sm">{edu.location}</span>
-                                    </div>
-                                </div>
-
-                                {/* Description */}
-                                <p className="text-gray-400 text-sm leading-relaxed relative z-10">
-                                    {edu.description}
-                                </p>
-
-                                {/* Hover Effect Border */}
-                                <div className={`absolute inset-0 rounded-xl bg-gradient-to-r ${edu.color} opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10`}>
-                                    <div className="absolute inset-[2px] rounded-xl bg-gray-900" />
-                                </div>
-                            </div>
-                        </motion.div>
-                    ))}
+                  <EducationCard edu={edu} />
                 </motion.div>
+              ))}
             </div>
-        </motion.section>
-    );
+          </div>
+        </div>
+      </section>
+    </div>
+  );
 };
 
 export default Education;

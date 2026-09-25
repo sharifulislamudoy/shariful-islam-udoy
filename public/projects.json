@@ -1,0 +1,120 @@
+[
+  {
+    "id": "medixo",
+    "title": "Medixo",
+    "category": "Full Stack",
+    "status": "Live",
+    "date": "2026",
+    "description": "A B2B medicine ordering and operations platform for shop owners, suppliers, delivery staff and admins.",
+    "detailedDescription": "Medixo brings the medicine ordering workflow into one web application. Shop owners can browse products, save favourites, place orders and follow delivery. The admin side manages products, orders, purchases, procurement, promotions and delivery routes. Supplier bidding and delivery staff views support the work after an order is placed.",
+    "highlights": [
+      "B2B product catalog and checkout",
+      "Order, purchase and procurement workflows",
+      "Supplier bidding and delivery management"
+    ],
+    "features": [
+      "Role-based accounts for admin, shop owner, supplier and delivery staff",
+      "Registration, login and admin approval for role-specific access",
+      "Medicine catalog with category, brand, generic, SKU, price and availability",
+      "Product search and search suggestions",
+      "Product detail pages with images and stock information",
+      "Card and table catalog views with a saved view preference",
+      "Favourites and quantity-based shopping cart",
+      "Checkout and order placement",
+      "Order history, individual order details and tracking",
+      "Customer order reviews and admin review management",
+      "Admin product creation, editing and search",
+      "Admin order management and time-based order processing",
+      "Purchase entries, supplier records and stock-related workflows",
+      "Procurement requisitions and supplier assignment",
+      "Supplier bidding and supplier order views",
+      "City, zone, area and delivery code management",
+      "Delivery assignment, dispatch and shipment management",
+      "Delivery staff order, cash summary, earnings, history and leaderboard views",
+      "Missing item and return handling during delivery",
+      "Admin-managed home sections, advertisements, marquee notices and promotion modals",
+      "AI-assisted product description generation endpoint",
+      "Installable web app assets and responsive interface"
+    ],
+    "technologies": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "PostgreSQL",
+      "Prisma",
+      "NextAuth",
+      "Framer Motion"
+    ],
+    "githubUrl": "https://github.com/sharifulislamudoy/Medixo",
+    "liveUrl": "https://medixo-bd.vercel.app/",
+    "cover": "/project-images/medixo-home.png",
+    "screenshots": [
+      "/project-images/medixo-home.png",
+      "/project-images/medixo-products.png"
+    ],
+    "screenshotLabels": [
+      "Homepage and new arrivals",
+      "Product catalog"
+    ]
+  },
+  {
+    "id": "mighty-strikers",
+    "title": "Mighty Strikers",
+    "category": "Full Stack",
+    "status": "Live",
+    "date": "2026",
+    "description": "A cricket club website with team profiles, match results, photo gallery and player performance rankings.",
+    "detailedDescription": "Mighty Strikers is a cricket club site and team management application. Visitors can meet the team, browse matches and results, view batting and bowling rankings, and explore the gallery. Players can join and manage their profiles, while the admin manages approvals, matches, statistics and photos.",
+    "highlights": [
+      "Team and player profiles",
+      "Match schedules and published results",
+      "Gallery and performance rankings"
+    ],
+    "features": [
+      "Responsive club homepage with team introduction and founder section",
+      "Team roster and individual player profile pages",
+      "Player registration and login",
+      "Forgot-password, verification-code and reset-password flows",
+      "Player approval and rejection by an admin",
+      "Protected player and admin dashboards",
+      "Player profile and image management",
+      "Upcoming match schedule and completed match results",
+      "Season statistics displayed with match information",
+      "Admin match creation, editing and deletion",
+      "Admin result publishing",
+      "Batting and bowling performance rankings",
+      "Individual player statistics and admin stats management",
+      "Gallery filters for match, winning and team moments",
+      "Gallery image upload, listing and deletion",
+      "Gallery and player likes",
+      "Admin management for players, matches, stats and gallery",
+      "Animated interface with responsive navigation"
+    ],
+    "technologies": [
+      "Next.js",
+      "React",
+      "JavaScript",
+      "Tailwind CSS",
+      "MongoDB",
+      "NextAuth",
+      "Framer Motion",
+      "Nodemailer"
+    ],
+    "githubUrl": "https://github.com/sharifulislamudoy/mighty-strikers",
+    "liveUrl": "https://mighty-strikers.vercel.app/",
+    "cover": "/project-images/mighty-home.png",
+    "screenshots": [
+      "/project-images/mighty-home.png",
+      "/project-images/mighty-matches.png",
+      "/project-images/mighty-gallery.png",
+      "/project-images/mighty-performance.png"
+    ],
+    "screenshotLabels": [
+      "Homepage",
+      "Match schedule and results",
+      "Team gallery",
+      "Player performance rankings"
+    ]
+  }
+]
