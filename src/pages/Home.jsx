@@ -19,6 +19,15 @@ const Home = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  // Support deep links such as /classic#contact coming from the 3D game.
+  useEffect(() => {
+    if (isLoading || !window.location.hash) return;
+    const t = setTimeout(() => {
+      document.querySelector(window.location.hash)?.scrollIntoView({ behavior: 'smooth' });
+    }, 150);
+    return () => clearTimeout(t);
+  }, [isLoading]);
+
   return (
     <div className="bg-black text-slate-50">
       <AnimatePresence mode="wait">

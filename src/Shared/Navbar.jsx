@@ -166,6 +166,13 @@ const Navbar = () => {
               </motion.div>
             ))}
             
+            <button
+              onClick={() => navigate('/')}
+              className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.45)] transition hover:bg-cyan-300"
+            >
+              ▶ Play 3D
+            </button>
+
             {/* Admin Button - Only show when logged in */}
             {isAdmin && (
               <motion.button
@@ -219,6 +226,13 @@ const Navbar = () => {
               </motion.button>
             ))}
             
+            <button
+              onClick={() => navigate('/')}
+              className="block w-full px-6 py-3 text-left text-base font-bold text-cyan-300"
+            >
+              ▶ Play 3D Portfolio
+            </button>
+
             {/* Admin Button for Mobile */}
             {isAdmin && (
               <motion.button
