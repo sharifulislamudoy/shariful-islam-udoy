@@ -188,7 +188,7 @@ const Education = () => {
       `}</style>
 
       {/* Mobile এবং কম উচ্চতার screen */}
-      <section className="education-stacked overflow-x-hidden bg-gradient-to-br from-gray-900 via-black to-gray-900 px-5 py-20">
+      <section className="education-stacked overflow-x-hidden bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30 px-5 py-20">
         <div className="mx-auto max-w-2xl">
           <EducationHeader />
 
@@ -219,7 +219,7 @@ const Education = () => {
       {/* Desktop: এক screen scroll-এ একটি card */}
       <section
         ref={scrollSectionRef}
-        className="education-scroll relative h-[500vh] bg-gradient-to-br from-gray-900 via-black to-gray-900"
+        className="education-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
         <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 py-5 xl:px-13">
           <div className="mx-auto w-full max-w-7xl">

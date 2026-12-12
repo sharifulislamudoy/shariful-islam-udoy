@@ -93,7 +93,7 @@ export default function Projects() {
   }, [projects]);
 
   return (
-    <section id="projects" ref={sectionRef} className="portfolio-projects bg-gradient-to-br from-gray-900 via-black to-gray-900">
+    <section id="projects" ref={sectionRef} className="portfolio-projects bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30">
       <div ref={stageRef} className="portfolio-projects__stage">
         <div className="portfolio-projects__heading">
           <div>

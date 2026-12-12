@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Code2, Menu, X, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { scrollToTarget } from '../components/3d/scrollState';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -34,7 +35,8 @@ const Navbar = () => {
       const navbarHeight = 80; // Approximate navbar height in pixels
       const offset = navbarHeight + 20; // Additional 20px buffer
       
-      const current = sections.find(section => {
+      // Search from the bottom: the hero is sticky and always spans the top.
+      const current = [...sections].reverse().find(section => {
         const element = document.getElementById(section);
         if (element) {
           const rect = element.getBoundingClientRect();
@@ -76,17 +78,7 @@ const Navbar = () => {
   }, []);
 
   const scrollToSection = (href) => {
-    const element = document.querySelector(href);
-    if (element) {
-      const navbarHeight = 80; // Same as in handleSectionChange
-      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      const offsetPosition = elementPosition - navbarHeight;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
+    scrollToTarget(href);
     setIsMobileMenuOpen(false);
   };
 
