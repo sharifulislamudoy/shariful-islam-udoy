@@ -144,8 +144,8 @@ export const ZONES = BASE_ZONES.map((zone, index) => {
 });
 
 export const ZONE_RADIUS = 5;
-export const WORLD_RADIUS = 40;
+export const WORLD_RADIUS = 54;
 
-// Direction of the moon / warm horizon glow. Level 1 sits towards -Z, so the opening shot looks straight at it.
-export const MOON_DIR = new THREE.Vector3(0.5, 0.28, -1).normalize();
-export const FOG_COLOR = '#24133d';
+// Direction of the pink horizon glow behind the skyline. Level 1 sits towards -Z, so the opening shot looks straight at it.
+export const MOON_DIR = new THREE.Vector3(0.35, 0.05, -1).normalize();
+export const FOG_COLOR = '#0b1236';

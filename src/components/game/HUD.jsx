@@ -191,14 +191,23 @@ function StartScreen({ onStart, isTouch }) {
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[8vh] bg-black" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[8vh] bg-black" />
-      <div className="relative w-full max-w-2xl text-center">
+      <motion.img
+        src="/game/hero.webp"
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, delay: 0.2 }}
+        className="pointer-events-none absolute bottom-[8vh] right-[3vw] hidden h-[78vh] max-h-[820px] object-contain drop-shadow-[0_0_40px_rgba(99,102,241,0.45)] lg:block"
+      />
+      <div className="relative w-full max-w-2xl text-center lg:mr-[22vw]">
         <p className="font-mono text-xs font-bold tracking-[0.5em] text-cyan-400 md:text-sm">PORTFOLIO · THE GAME</p>
-        <h1 className="mt-3 bg-gradient-to-br from-white via-rose-200 to-fuchsia-400 bg-clip-text text-5xl font-black uppercase leading-none text-transparent drop-shadow-[0_0_30px_rgba(244,114,182,0.35)] md:text-7xl">
+        <h1 className="mt-3 bg-gradient-to-br from-white via-sky-200 to-fuchsia-400 bg-clip-text text-5xl font-black uppercase leading-none text-transparent drop-shadow-[0_0_30px_rgba(244,114,182,0.35)] md:text-7xl">
           {PROFILE.name}
         </h1>
         <p className="mt-3 text-lg text-slate-300 md:text-xl">{PROFILE.role}</p>
         <p className="mx-auto mt-5 max-w-lg text-sm text-slate-400 md:text-base">
-          Guide the robot through {ZONES.length} levels. Each glowing platform unlocks a part of my story: skills, projects,
+          Guide Udoy through {ZONES.length} levels. Each glowing platform unlocks a part of my story: skills, projects,
           experience and more.
         </p>
 

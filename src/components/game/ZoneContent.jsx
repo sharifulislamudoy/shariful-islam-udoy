@@ -61,7 +61,7 @@ function Welcome({ color }) {
           {PROFILE.role} building fast, modern web apps with React, Next.js, Node.js and databases like MongoDB and PostgreSQL.
         </p>
         <p className="mt-3 text-sm text-slate-400">
-          Every glowing platform is a level. Walk the robot into each one to unlock my story, skills and projects.
+          Every glowing platform is a level. Walk into each one to unlock my story, skills and projects.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <ActionLink href={PROFILE.resume} color={color} primary>

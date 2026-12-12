@@ -385,7 +385,7 @@ function FloatingDust() {
   });
   return (
     <points ref={ref} geometry={geometry}>
-      <pointsMaterial color="#fda4af" size={0.1} transparent opacity={0.7} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <pointsMaterial color="#a5b4fc" size={0.09} transparent opacity={0.7} depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
 }
@@ -440,35 +440,13 @@ function Hub() {
   );
 }
 
-function Boundary() {
-  return (
-    <mesh position={[0, 1.5, 0]}>
-      <cylinderGeometry args={[WORLD_RADIUS + 1, WORLD_RADIUS + 1, 3, 96, 1, true]} />
-      <meshBasicMaterial
-        color="#a855f7"
-        transparent
-        opacity={0.05}
-        side={THREE.DoubleSide}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </mesh>
-  );
-}
-
-export default function World({ activeZoneId, visited }) {
+export default function World({ activeZoneId, visited, reflections }) {
   return (
     <group>
       {/* Ground */}
-      <CinematicEnvironment worldRadius={WORLD_RADIUS} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow name="ground">
-        <circleGeometry args={[160, 96]} />
-        <meshStandardMaterial color="#0a0618" metalness={0.55} roughness={0.55} />
-      </mesh>
-
+      <CinematicEnvironment reflections={reflections} />
       <Hub />
       <Path />
-      <Boundary />
       {ZONES.map((zone) => (
         <Zone key={zone.id} zone={zone} active={activeZoneId === zone.id} visited={visited.has(zone.id)} />
       ))}

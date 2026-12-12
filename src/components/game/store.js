@@ -12,7 +12,7 @@ export function createGameStore() {
     joystick: { x: 0, y: 0, active: false },
     jumpRequested: false,
     target: null, // THREE.Vector3 for click-to-move / auto-walk
-    camera: { yaw: 0, pitch: 0.3, distance: 11, targetYaw: null },
+    camera: { yaw: 0, pitch: 0.28, distance: 9.5, targetYaw: null },
     activeZone: null,
     paused: true,
   };

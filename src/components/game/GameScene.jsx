@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, ChromaticAberration, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
-import Robot from './Robot';
+import Character from './Character';
 import World from './World';
 import { FOG_COLOR, MOON_DIR, ZONES, ZONE_RADIUS, WORLD_RADIUS } from './gameData';
 
@@ -174,15 +174,18 @@ function Player({ store, onZoneChange }) {
     // Ease in slowly right after Start for a swooping shot, then follow tightly.
     const follow = 1.2 + swoop.current * swoop.current * 4.8;
     camera.position.lerp(tmpCam, 1 - Math.exp(-delta * follow));
-    tmpLook.set(s.position.x, s.position.y * 0.5 + 2 + focus.current * 4.2, s.position.z);
+    tmpLook.set(s.position.x, s.position.y * 0.5 + 1.7 + focus.current * 4.2, s.position.z);
     camera.lookAt(tmpLook);
   });
 
   return (
     <>
       <group ref={group}>
-        <Robot motion={motion} />
-        <pointLight position={[0, 4.2, -2.2]} color="#22d3ee" intensity={4} distance={7} />
+        <Character motion={motion} />
+        {/* Neon rim lights like the artwork: pink from the left, blue from the right */}
+        <pointLight position={[-1.6, 2.2, -1.2]} color="#ff3d9a" intensity={9} distance={6} decay={2} />
+        <pointLight position={[1.6, 2.4, -1.0]} color="#3b6bff" intensity={10} distance={6} decay={2} />
+        <pointLight position={[0, 2.6, 2.4]} color="#e0e7ff" intensity={6} distance={6} decay={2} />
       </group>
       <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.8, 32]} />
@@ -230,7 +233,7 @@ function PointerControls({ store }) {
       if (pointers.size === 2 && pinchStart) {
         const [a, b] = [...pointers.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        cam.distance = THREE.MathUtils.clamp(pinchStart.distance * (pinchStart.d / d), 5, 22);
+        cam.distance = THREE.MathUtils.clamp(pinchStart.distance * (pinchStart.d / d), 3.5, 22);
         return;
       }
       cam.targetYaw = null;
@@ -258,7 +261,7 @@ function PointerControls({ store }) {
     const onWheel = (e) => {
       e.preventDefault();
       const cam = store.current.camera;
-      cam.distance = THREE.MathUtils.clamp(cam.distance + e.deltaY * 0.01, 5, 22);
+      cam.distance = THREE.MathUtils.clamp(cam.distance + e.deltaY * 0.01, 3.5, 22);
     };
 
     el.addEventListener('pointerdown', onDown);
@@ -279,7 +282,14 @@ function PointerControls({ store }) {
 }
 
 export default function GameScene({ store, activeZoneId, visited, onZoneChange }) {
-  const effects = typeof window === 'undefined' || !new URLSearchParams(window.location.search).has('nofx');
+  const quality = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const low = params.has('nofx') || params.has('low');
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    // Phones get bloom but skip the extra reflection render pass.
+    return { effects: !low, reflections: !low && !touch };
+  }, []);
+  const effects = quality.effects;
   return (
     <Canvas
       shadows="percentage"
@@ -287,31 +297,31 @@ export default function GameScene({ store, activeZoneId, visited, onZoneChange }
       camera={{ fov: 50, near: 0.1, far: 700, position: [30, 20, 45] }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl }) => {
-        gl.toneMappingExposure = 1.2;
+        gl.toneMappingExposure = 1.25;
       }}
       style={{ touchAction: 'none' }}
     >
       <color attach="background" args={[FOG_COLOR]} />
       <fog attach="fog" args={[FOG_COLOR, 30, 300]} />
-      <hemisphereLight args={['#a78bfa', '#120a1f', 0.55]} />
-      <ambientLight intensity={0.18} color="#c4b5fd" />
-      {/* Warm key light from the moon / horizon glow */}
+      <hemisphereLight args={['#4c5bd4', '#0a0a18', 0.5]} />
+      <ambientLight intensity={0.15} color="#8ea2ff" />
+      {/* Cool moonlight for shadows */}
       <directionalLight
-        position={[MOON_DIR.x * 40, 28, MOON_DIR.z * 40]}
-        color="#ffc4b0"
-        intensity={1.7}
+        position={[-25, 40, 20]}
+        color="#9fb4ff"
+        intensity={1.1}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-45}
-        shadow-camera-right={45}
-        shadow-camera-top={45}
-        shadow-camera-bottom={-45}
-        shadow-camera-far={120}
+        shadow-camera-left={-62}
+        shadow-camera-right={62}
+        shadow-camera-top={62}
+        shadow-camera-bottom={-62}
+        shadow-camera-far={140}
         shadow-bias={-0.0005}
       />
-      {/* Cool rim light from behind */}
-      <directionalLight position={[-20, 14, 30]} color="#60a5fa" intensity={0.7} />
-      <World activeZoneId={activeZoneId} visited={visited} />
+      {/* Pink glow from the horizon behind the skyline */}
+      <directionalLight position={[MOON_DIR.x * 50, 8, MOON_DIR.z * 50]} color="#ff4f9a" intensity={0.9} />
+      <World activeZoneId={activeZoneId} visited={visited} reflections={quality.reflections} />
       <Player store={store} onZoneChange={onZoneChange} />
       <PointerControls store={store} />
       {effects && (
