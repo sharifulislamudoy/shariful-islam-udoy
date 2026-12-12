@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Bot,
   Code,
@@ -53,6 +53,14 @@ export default function Hero() {
   const roleDelayRef = useRef(null);
   const thinkingTimerRef = useRef(null);
   const lastProjectRef = useRef(null);
+
+  // As the next section slides over the sticky hero, gently push it back.
+  const { scrollY } = useScroll();
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const heroOpacity = useTransform(scrollY, [0, vh * 0.75], [1, 0]);
+  const heroScale = useTransform(scrollY, [0, vh], [1, 0.92]);
+  const heroY = useTransform(scrollY, [0, vh], [0, -60]);
+  const heroBlur = useTransform(scrollY, [vh * 0.2, vh * 0.8], ['blur(0px)', 'blur(6px)']);
 
   const [roleIndex, setRoleIndex] = useState(0);
   const [roleText, setRoleText] = useState('');
@@ -253,12 +261,15 @@ export default function Hero() {
     <motion.section
       id="home"
       ref={heroRef}
-      className="hero-stack bg-gradient-to-br from-gray-900 via-black to-gray-900"
+      className="hero-stack bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
-      <div className="hero-stack__inner">
+      <motion.div
+        className="hero-stack__inner"
+        style={{ opacity: heroOpacity, scale: heroScale, y: heroY, filter: heroBlur }}
+      >
         <motion.div
           className="hero-stack__copy"
           initial={{ opacity: 0, y: 20 }}
@@ -318,6 +329,7 @@ export default function Hero() {
 
           <div
             className="hero-chat__messages"
+            data-lenis-prevent
             ref={messagesRef}
             role="log"
             aria-live="polite"
@@ -513,7 +525,7 @@ export default function Hero() {
             </button>
           </form>
         </motion.div>
-      </div>
+      </motion.div>
     </motion.section>
   );
 }

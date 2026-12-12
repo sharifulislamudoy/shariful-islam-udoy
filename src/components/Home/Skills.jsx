@@ -157,9 +157,9 @@ const Skills = () => {
                 md:px-8
                 lg:px-14
                 bg-gradient-to-br
-                from-gray-900
-                via-black
-                to-gray-900
+                from-gray-950/30
+                via-transparent
+                to-gray-950/30
                 border-t
                 border-gray-800
             "

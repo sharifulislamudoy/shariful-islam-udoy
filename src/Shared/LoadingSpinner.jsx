@@ -97,6 +97,33 @@ const LoadingSpinner = () => {
                         boxShadow: '0 0 10px #3b82f6, 0 0 20px #3b82f6'
                     }}
                 />
+                {/* Name reveal + loading line */}
+                <div className="absolute bottom-[12%] left-1/2 z-30 flex w-[min(90vw,520px)] -translate-x-1/2 flex-col items-center rounded-2xl border border-blue-500/15 bg-black/75 px-6 py-5 text-center shadow-[0_0_40px_rgba(0,0,0,0.8)] backdrop-blur-md">
+                    <motion.h1
+                        initial={{ opacity: 0, letterSpacing: '0.6em', filter: 'blur(10px)' }}
+                        animate={{ opacity: 1, letterSpacing: '0.22em', filter: 'blur(0px)' }}
+                        transition={{ duration: 1.3, ease: 'easeOut', delay: 1.4 }}
+                        className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-400 bg-clip-text text-lg font-bold uppercase text-transparent md:text-2xl"
+                    >
+                        Shariful Islam Udoy
+                    </motion.h1>
+                    <motion.p
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 2.1 }}
+                        className="mt-2 font-mono text-xs tracking-[0.3em] text-slate-400 md:text-sm"
+                    >
+                        FULL STACK DEVELOPER
+                    </motion.p>
+                    <div className="mt-6 h-[2px] w-40 overflow-hidden rounded-full bg-slate-800 md:w-56">
+                        <motion.div
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 3.1, ease: [0.65, 0, 0.35, 1], delay: 0.2 }}
+                            className="h-full origin-left bg-gradient-to-r from-blue-500 to-cyan-400 shadow-[0_0_10px_#22d3ee]"
+                        />
+                    </div>
+                </div>
             </div>
         </motion.div>
     );

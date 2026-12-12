@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import LoadingSpinner from '../Shared/LoadingSpinner';
 import Hero from '../components/Home/Hero';
@@ -10,34 +10,55 @@ import Achievements from '../components/Home/Achievments';
 import ContactLocationSection from '../components/Home/ContactLocationSection';
 import SkillSection from '../components/Home/Skills';
 import Projects from '../components/Projects/Projects';
+import SmoothScroll from '../components/3d/SmoothScroll';
+import { scrollToTarget } from '../components/3d/scrollState';
+
+// Start downloading the 3D scene while the intro animation plays.
+const loadScene = () => import('../components/3d/Scene3D');
+const Scene3D = lazy(loadScene);
 
 const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    loadScene();
     const timer = setTimeout(() => setIsLoading(false), 3500);
     return () => clearTimeout(timer);
   }, []);
 
-  // Support deep links such as /classic#contact coming from the 3D game.
+  // Support deep links such as /#contact (e.g. returning from a project page).
   useEffect(() => {
     if (isLoading || !window.location.hash) return;
     const t = setTimeout(() => {
-      document.querySelector(window.location.hash)?.scrollIntoView({ behavior: 'smooth' });
+      scrollToTarget(window.location.hash);
     }, 150);
     return () => clearTimeout(t);
   }, [isLoading]);
 
   return (
-    <div className="bg-black text-slate-50">
+    <div className="relative text-slate-50">
+      {/* Deep-navy backdrop the 3D layer floats on */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 60% at 75% 15%, rgba(30,64,175,0.35) 0%, transparent 60%), radial-gradient(ellipse 70% 60% at 10% 85%, rgba(8,145,178,0.18) 0%, transparent 60%), linear-gradient(180deg, #050b1f 0%, #030712 55%, #02040d 100%)',
+        }}
+      />
       <AnimatePresence mode="wait">
         {isLoading ? (
           <LoadingSpinner key="loading" />
         ) : (
           <React.Fragment key="home-content">
+            <SmoothScroll />
+            <Suspense fallback={null}>
+              <Scene3D />
+            </Suspense>
+
             <Hero />
 
-            <div className="relative z-10 bg-black">
+            <div className="relative z-10">
               <AboutMe />
               <SkillSection />
               <Projects />

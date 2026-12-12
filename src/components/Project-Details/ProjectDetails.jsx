@@ -100,7 +100,7 @@ export default function ProjectDetails() {
   }, [slug, location.state]);
 
   const backToProjects = () => {
-    navigate('/classic#projects');
+    navigate('/#projects');
 
     window.setTimeout(() => {
       document

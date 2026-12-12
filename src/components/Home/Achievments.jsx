@@ -202,7 +202,7 @@ const Achievements = () => {
       `}</style>
 
       {/* Mobile এবং কম উচ্চতার screen */}
-      <section className="achievement-stacked overflow-x-hidden bg-gradient-to-br from-gray-900 via-black to-gray-900 px-5 py-20">
+      <section className="achievement-stacked overflow-x-hidden bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30 px-5 py-20">
         <div className="mx-auto max-w-2xl">
           <AchievementHeader />
 
@@ -232,7 +232,7 @@ const Achievements = () => {
       {/* Desktop sticky scroll */}
       <section
         ref={scrollSectionRef}
-        className="achievement-scroll relative h-[500vh] bg-gradient-to-br from-gray-900 via-black to-gray-900"
+        className="achievement-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
         <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 py-5 xl:px-13">
           <div className="mx-auto w-full max-w-7xl">

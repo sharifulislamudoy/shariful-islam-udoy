@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Code2, Menu, X, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { scrollToTarget } from '../components/3d/scrollState';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -34,7 +35,8 @@ const Navbar = () => {
       const navbarHeight = 80; // Approximate navbar height in pixels
       const offset = navbarHeight + 20; // Additional 20px buffer
       
-      const current = sections.find(section => {
+      // Search from the bottom: the hero is sticky and always spans the top.
+      const current = [...sections].reverse().find(section => {
         const element = document.getElementById(section);
         if (element) {
           const rect = element.getBoundingClientRect();
@@ -76,17 +78,7 @@ const Navbar = () => {
   }, []);
 
   const scrollToSection = (href) => {
-    const element = document.querySelector(href);
-    if (element) {
-      const navbarHeight = 80; // Same as in handleSectionChange
-      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      const offsetPosition = elementPosition - navbarHeight;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
+    scrollToTarget(href);
     setIsMobileMenuOpen(false);
   };
 
@@ -166,13 +158,6 @@ const Navbar = () => {
               </motion.div>
             ))}
             
-            <button
-              onClick={() => navigate('/')}
-              className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950 shadow-[0_0_20px_rgba(34,211,238,0.45)] transition hover:bg-cyan-300"
-            >
-              ▶ Play 3D
-            </button>
-
             {/* Admin Button - Only show when logged in */}
             {isAdmin && (
               <motion.button
@@ -226,13 +211,6 @@ const Navbar = () => {
               </motion.button>
             ))}
             
-            <button
-              onClick={() => navigate('/')}
-              className="block w-full px-6 py-3 text-left text-base font-bold text-cyan-300"
-            >
-              ▶ Play 3D Portfolio
-            </button>
-
             {/* Admin Button for Mobile */}
             {isAdmin && (
               <motion.button
