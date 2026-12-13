@@ -1,9 +1,26 @@
 // components/Navbar.jsx (Updated)
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Code2, Menu, X, Shield } from 'lucide-react';
+import { Code2, Menu, X, Shield, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { scrollToTarget } from '../components/3d/scrollState';
+import { useVisitCount } from './visitCounter';
+
+const VisitorCount = () => {
+  const count = useVisitCount();
+  if (count === null) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      title={`${count.toLocaleString()} total visits`}
+      className="flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-300 tabular-nums"
+    >
+      <Eye size={14} />
+      {count.toLocaleString()}
+    </motion.div>
+  );
+};
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -140,6 +157,7 @@ const Navbar = () => {
             </div>
           </motion.div>
 
+          <div className="flex items-center gap-3 md:gap-5">
           {/* Desktop Navigation - Right Side */}
           <div className="hidden md:flex items-center space-x-6">
             {navItems.map((item, index) => (
@@ -182,6 +200,8 @@ const Navbar = () => {
             )}
           </div>
 
+          <VisitorCount />
+
           {/* Mobile Menu Button */}
           <motion.button
             whileTap={{ scale: 0.9 }}
@@ -190,6 +210,7 @@ const Navbar = () => {
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </motion.button>
+          </div>
         </div>
 
         {/* Mobile Menu */}
