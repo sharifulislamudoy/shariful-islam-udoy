@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { TECH_ICONS } from './techIcons';
 import { scrollState, SECTION_SIDES, addTicker } from './scrollState';
+import { pointerState, startPointerTracking, tickPointer } from './pointerState';
 
 const FOV = 40;
 const CAM_Z = 12;
@@ -12,7 +13,7 @@ const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 /** Half of the visible height (world units) at depth z. */
 const halfHeightAt = (z) => (CAM_Z - z) * TAN;
 
-const pointer = { x: 0, y: 0 };
+const tmpVec = new THREE.Vector3();
 const reduceMotion =
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,8 +116,9 @@ function TechLogo({ geometry, color, layout }) {
     // Slow, calm float: nothing reacts to scroll speed or the mouse.
     const bob = Math.sin(t * 0.5 + phase) * 0.15 * motionScale;
     m.position.set(fx * hw + Math.sin(t * 0.3 + phase) * 0.1 * motionScale, y + bob, z);
-    m.rotation.y = Math.sin(t * 0.35 + phase) * 0.4 * motionScale;
-    m.rotation.x = Math.sin(t * 0.25 + phase * 2) * 0.12 * motionScale;
+    // Logos gently turn to face the cursor / finger.
+    m.rotation.y = Math.sin(t * 0.35 + phase) * 0.3 * motionScale + pointerState.nx * 0.45;
+    m.rotation.x = Math.sin(t * 0.25 + phase * 2) * 0.1 * motionScale - pointerState.ny * 0.3;
     m.rotation.z = 0;
     m.scale.setScalar(scale);
   });
@@ -259,7 +261,7 @@ function HeroEmblem({ compact }) {
   const shell = useRef();
   const rings = useRef();
   const halo = useRef();
-  const motionRef = useRef({ x: 3, y: 0, z: -3, s: 0, sections: [], lastLookup: -1 });
+  const motionRef = useRef({ x: 3, y: 0, z: -3, s: 0, excite: 0, sections: [], lastLookup: -1 });
   const core = useRef();
   const glow = useMemo(() => makeGlowTexture(), []);
   const crystalGeo = useMemo(() => new THREE.IcosahedronGeometry(1.05, 0), []);
@@ -310,8 +312,9 @@ function HeroEmblem({ compact }) {
       tz = compact ? -2 : -3.2;
       const hh = halfHeightAt(tz);
       const hw = hh * aspect;
-      tx = compact ? hw * 0.72 : hw * 0.5;
-      ty = compact ? hh * 0.5 : 0.1;
+      // Mobile: keep the left edge so it never covers the character above the chat.
+      tx = compact ? -hw * 0.8 : hw * 0.5;
+      ty = compact ? -hh * 0.05 : 0.1;
       ts = compact ? 0.42 : 1.0;
     } else {
       tz = compact ? -2.5 : -1.5;
@@ -333,18 +336,31 @@ function HeroEmblem({ compact }) {
     g.scale.setScalar(mv.s);
     g.rotation.z = THREE.MathUtils.damp(g.rotation.z, THREE.MathUtils.clamp((mv.x - tx) * 0.06, -0.35, 0.35), 3, dt);
 
-    const spin = motionScale || 0;
+    // Where is the pointer relative to the emblem on screen?
+    tmpVec.copy(g.position).project(state.camera);
+    const ex = (tmpVec.x * 0.5 + 0.5) * width;
+    const ey = (0.5 - tmpVec.y * 0.5) * height;
+    const reach = Math.max(260, width * 0.28);
+    const lx = THREE.MathUtils.clamp((pointerState.sx - ex) / reach, -1, 1);
+    const ly = THREE.MathUtils.clamp((pointerState.sy - ey) / reach, -1, 1);
+    const dist = Math.hypot(pointerState.sx - ex, pointerState.sy - ey);
+    const near = 1 - THREE.MathUtils.smoothstep(dist, reach * 0.35, reach * 1.6);
+    mv.excite = THREE.MathUtils.damp(mv.excite, near, 3, dt);
+    const ex2 = mv.excite;
+
+    const spin = (motionScale || 0) * (1 + ex2 * 2.2);
     crystal.current.rotation.y += dt * 0.3 * spin;
     crystal.current.rotation.x = Math.sin(t * 0.3) * 0.2 * spin;
     shell.current.rotation.y -= dt * 0.15 * spin;
     shell.current.rotation.z += dt * 0.05 * spin;
     rings.current.rotation.y += dt * 0.2 * spin;
-    body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, pointer.y * 0.12 * spin, 1.5, dt);
-    body.current.rotation.y = THREE.MathUtils.damp(body.current.rotation.y, pointer.x * 0.18 * spin, 1.5, dt);
+    // The whole emblem turns to look at the pointer.
+    body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, ly * 0.55, 4, dt);
+    body.current.rotation.y = THREE.MathUtils.damp(body.current.rotation.y, lx * 0.75, 4, dt);
     core.current.rotation.y -= dt * 0.6 * spin;
     core.current.rotation.x += dt * 0.35 * spin;
-    core.current.scale.setScalar(1 + Math.sin(t * 1.2) * 0.05 * spin);
-    halo.current.material.opacity = 0.75 + Math.sin(t * 0.9) * 0.08 * spin;
+    core.current.scale.setScalar(1 + Math.sin(t * 1.2) * 0.05 * motionScale + ex2 * 0.35);
+    halo.current.material.opacity = 0.7 + Math.sin(t * 0.9) * 0.08 * motionScale + ex2 * 0.3;
   });
 
   return (
@@ -474,7 +490,8 @@ function StarField({ count = 900 }) {
 function ScrollSampler() {
   // Runs before everything else each frame: sample scroll + velocity.
   const prev = useRef(window.scrollY);
-  useFrame(() => {
+  useFrame((state) => {
+    tickPointer(state.clock.elapsedTime * 1000);
     const y = window.scrollY;
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     scrollState.velocity = y - prev.current;
@@ -537,14 +554,7 @@ function CameraRig() {
 /* ------------------------------------------------------------------ */
 
 export default function Scene3D() {
-  useEffect(() => {
-    const onMove = (e) => {
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, []);
+  useEffect(() => startPointerTracking(), []);
 
   const compact = typeof window !== 'undefined' && window.innerWidth < 768;
   const deviceDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
