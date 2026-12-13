@@ -1,320 +1,134 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
 
-const CustomCursor = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [cursorVariant, setCursorVariant] = useState('default');
-  const [isVisible, setIsVisible] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
+/*
+  Lightweight custom cursor.
+  - No React re-renders while the mouse moves: positions are written straight
+    to the DOM from one requestAnimationFrame loop.
+  - Only transform/opacity change per frame (compositor-only, no layout).
+  - Hover states come from one delegated listener instead of hundreds.
+  - No mix-blend-mode / backdrop-filter, which force the browser to re-blend
+    the whole page every frame over the animated 3D background.
+*/
+
+const STATES = [
+  ['download', '.hero-stack__resume, [download]'],
+  ['input', 'input, textarea, select'],
+  ['button', 'button, [role="button"]'],
+  ['link', 'a'],
+];
+
+const SCALE = { default: 1, link: 1.6, button: 1.9, input: 1.2, download: 2.3 };
+
+export default function CustomCursor() {
+  const ringRef = useRef(null);
+  const dotRef = useRef(null);
+  const [enabled] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(pointer: fine)').matches &&
+      window.innerWidth > 768
+  );
 
   useEffect(() => {
-    const mouseMove = (e) => {
-      setMousePosition({
-        x: e.clientX,
-        y: e.clientY
-      });
+    if (!enabled) return undefined;
+    const ring = ringRef.current;
+    const dot = dotRef.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const target = { x: -100, y: -100 };
+    const pos = { x: -100, y: -100 };
+    let scale = 1;
+    let targetScale = 1;
+    let pressed = false;
+    let visible = false;
+    let raf = 0;
+
+    const setVisible = (v) => {
+      if (v === visible) return;
+      visible = v;
+      ring.style.opacity = v ? '1' : '0';
+      dot.style.opacity = v ? '1' : '0';
     };
 
-    const mouseEnter = () => setIsVisible(true);
-    const mouseLeave = () => setIsVisible(false);
-    const mouseDown = () => setIsClicking(true);
-    const mouseUp = () => setIsClicking(false);
+    const onMove = (e) => {
+      target.x = e.clientX;
+      target.y = e.clientY;
+      setVisible(true);
+    };
 
-    window.addEventListener('mousemove', mouseMove);
-    document.addEventListener('mouseenter', mouseEnter);
-    document.addEventListener('mouseleave', mouseLeave);
-    document.addEventListener('mousedown', mouseDown);
-    document.addEventListener('mouseup', mouseUp);
-
-    // Enhanced hover detection
-    const enhanceHoverEffects = () => {
-      // Links
-      document.querySelectorAll('a').forEach(el => {
-        el.addEventListener('mouseenter', () => setCursorVariant('link'));
-        el.addEventListener('mouseleave', () => setCursorVariant('default'));
-      });
-
-      // Buttons
-      document.querySelectorAll('button').forEach(el => {
-        el.addEventListener('mouseenter', () => setCursorVariant('button'));
-        el.addEventListener('mouseleave', () => setCursorVariant('default'));
-      });
-
-      // Input fields
-      document.querySelectorAll('input, textarea').forEach(el => {
-        el.addEventListener('mouseenter', () => setCursorVariant('input'));
-        el.addEventListener('mouseleave', () => setCursorVariant('default'));
-      });
-
-      // Download button specifically
-      const downloadBtn = document.querySelector('[class*="bg-gradient-to-r"][class*="from-blue-500"]');
-      if (downloadBtn) {
-        downloadBtn.addEventListener('mouseenter', () => setCursorVariant('download'));
-        downloadBtn.addEventListener('mouseleave', () => setCursorVariant('default'));
+    const onOver = (e) => {
+      let state = 'default';
+      const el = e.target instanceof Element ? e.target : null;
+      if (el) {
+        for (const [name, selector] of STATES) {
+          if (el.closest(selector)) {
+            state = name;
+            break;
+          }
+        }
       }
-
-      // Chat elements
-      document.querySelectorAll('.bg-gray-800.rounded-lg').forEach(el => {
-        el.addEventListener('mouseenter', () => setCursorVariant('text'));
-        el.addEventListener('mouseleave', () => setCursorVariant('default'));
-      });
-
-      // Tech stack icons
-      document.querySelectorAll('[class*="p-3"][class*="bg-gray-800"]').forEach(el => {
-        el.addEventListener('mouseenter', () => setCursorVariant('tech'));
-        el.addEventListener('mouseleave', () => setCursorVariant('default'));
-      });
+      ring.dataset.state = state;
+      targetScale = SCALE[state];
     };
 
-    setTimeout(enhanceHoverEffects, 1000);
+    const onDown = () => (pressed = true);
+    const onUp = () => (pressed = false);
+    const onLeave = () => setVisible(false);
+
+    const loop = () => {
+      const follow = reduce ? 1 : 0.32;
+      pos.x += (target.x - pos.x) * follow;
+      pos.y += (target.y - pos.y) * follow;
+      scale += ((pressed ? targetScale * 0.8 : targetScale) - scale) * 0.25;
+      ring.style.transform = `translate3d(${pos.x - 8}px, ${pos.y - 8}px, 0) scale(${scale.toFixed(3)})`;
+      dot.style.transform = `translate3d(${target.x - 2}px, ${target.y - 2}px, 0)`;
+      raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerover', onOver, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    raf = requestAnimationFrame(loop);
 
     return () => {
-      window.removeEventListener('mousemove', mouseMove);
-      document.removeEventListener('mouseenter', mouseEnter);
-      document.removeEventListener('mouseleave', mouseLeave);
-      document.removeEventListener('mousedown', mouseDown);
-      document.removeEventListener('mouseup', mouseUp);
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerover', onOver);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
     };
-  }, []);
+  }, [enabled]);
 
-  const variants = {
-    default: {
-      x: mousePosition.x - 8,
-      y: mousePosition.y - 8,
-      scale: isClicking ? 0.8 : 1,
-      backgroundColor: 'rgba(59, 130, 246, 0.1)',
-      border: '2px solid #3b82f6',
-      mixBlendMode: 'difference',
-    },
-    link: {
-      x: mousePosition.x - 12,
-      y: mousePosition.y - 12,
-      scale: isClicking ? 1.1 : 1.3,
-      backgroundColor: 'rgba(59, 130, 246, 0.2)',
-      border: '2px solid #3b82f6',
-      mixBlendMode: 'difference',
-    },
-    button: {
-      x: mousePosition.x - 15,
-      y: mousePosition.y - 15,
-      scale: isClicking ? 1.4 : 1.6,
-      backgroundColor: 'rgba(59, 130, 246, 0.3)',
-      border: '2px solid #2563eb',
-      mixBlendMode: 'difference',
-    },
-    input: {
-      x: mousePosition.x - 6,
-      y: mousePosition.y - 6,
-      scale: isClicking ? 0.9 : 1.1,
-      backgroundColor: 'rgba(59, 130, 246, 0.15)',
-      border: '2px solid #60a5fa',
-      mixBlendMode: 'difference',
-    },
-    download: {
-      x: mousePosition.x - 20,
-      y: mousePosition.y - 20,
-      scale: isClicking ? 1.8 : 2,
-      backgroundColor: 'rgba(59, 130, 246, 0.4)',
-      border: '3px solid #1d4ed8',
-      mixBlendMode: 'difference',
-    },
-    text: {
-      x: mousePosition.x - 10,
-      y: mousePosition.y - 10,
-      scale: isClicking ? 1 : 1.2,
-      backgroundColor: 'rgba(59, 130, 246, 0.25)',
-      border: '2px solid #3b82f6',
-      mixBlendMode: 'difference',
-    },
-    tech: {
-      x: mousePosition.x - 14,
-      y: mousePosition.y - 14,
-      scale: isClicking ? 1.2 : 1.4,
-      backgroundColor: 'rgba(59, 130, 246, 0.35)',
-      border: '2px solid #1e40af',
-      mixBlendMode: 'difference',
-    }
-  };
-
-  if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-    return null;
-  }
+  if (!enabled) return null;
 
   return (
     <>
-      {/* Main cursor */}
-      <motion.div
-        className="custom-cursor"
-        variants={variants}
-        animate={cursorVariant}
-        transition={{
-          type: "spring",
-          damping: 15,
-          stiffness: 400,
-          mass: 0.5
-        }}
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          width: '16px',
-          height: '16px',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-          zIndex: 9999,
-          opacity: isVisible ? 1 : 0,
-          transition: 'opacity 0.15s ease',
-        }}
-      />
-      
-      {/* Cursor trail - Blue version */}
-      <motion.div
-        className="cursor-trail"
-        animate={{
-          x: mousePosition.x - 4,
-          y: mousePosition.y - 4,
-        }}
-        transition={{
-          type: "spring",
-          damping: 25,
-          stiffness: 200,
-          mass: 0.8
-        }}
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          width: '8px',
-          height: '8px',
-          backgroundColor: 'rgba(59, 130, 246, 0.4)',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-          zIndex: 9998,
-          opacity: isVisible ? 1 : 0,
-          transition: 'opacity 0.2s ease',
-        }}
-      />
-
-      {/* Additional ring effect for download state */}
-      {cursorVariant === 'download' && (
-        <motion.div
-          className="cursor-ring"
-          animate={{
-            x: mousePosition.x - 25,
-            y: mousePosition.y - 25,
-            scale: [1, 1.2, 1],
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          style={{
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            width: '50px',
-            height: '50px',
-            border: '2px solid #1d4ed8',
-            borderRadius: '50%',
-            pointerEvents: 'none',
-            zIndex: 9997,
-            opacity: isVisible ? 0.3 : 0,
-          }}
-        />
-      )}
-
-      {/* Pulse effect for tech icons */}
-      {cursorVariant === 'tech' && (
-        <motion.div
-          className="tech-pulse"
-          animate={{
-            x: mousePosition.x - 20,
-            y: mousePosition.y - 20,
-            scale: [1, 1.5, 1],
-          }}
-          transition={{
-            duration: 1.5,
-            repeat: Infinity,
-            ease: "easeOut"
-          }}
-          style={{
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            width: '40px',
-            height: '40px',
-            border: '2px solid #3b82f6',
-            borderRadius: '50%',
-            pointerEvents: 'none',
-            zIndex: 9996,
-            opacity: isVisible ? 0.2 : 0,
-          }}
-        />
-      )}
-
-      {/* Additional glow dot for better visibility */}
-      <motion.div
-        className="cursor-dot"
-        animate={{
-          x: mousePosition.x - 2,
-          y: mousePosition.y - 2,
-        }}
-        transition={{
-          type: "spring",
-          damping: 30,
-          stiffness: 300,
-          mass: 0.5
-        }}
-        style={{
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          width: '4px',
-          height: '4px',
-          backgroundColor: '#3b82f6',
-          borderRadius: '50%',
-          pointerEvents: 'none',
-          zIndex: 9999,
-          opacity: isVisible ? 1 : 0,
-          transition: 'opacity 0.1s ease',
-        }}
-      />
-
-      <style jsx global>{`
-        * {
-          cursor: none !important;
+      <div ref={ringRef} className="cc-ring" data-state="default" aria-hidden="true" />
+      <div ref={dotRef} className="cc-dot" aria-hidden="true" />
+      <style>{`
+        @media (pointer: fine) {
+          html, body, a, button, input, textarea, select, [role="button"] { cursor: none !important; }
         }
-        
-        html, body, a, button, input, textarea, [role="button"] {
-          cursor: none !important;
+        .cc-ring, .cc-dot {
+          position: fixed; left: 0; top: 0; pointer-events: none; border-radius: 50%;
+          opacity: 0; transition: opacity .15s ease; will-change: transform; z-index: 9999;
         }
-
-        .custom-cursor {
-          filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4));
-          will-change: transform;
-          backdrop-filter: blur(1px);
+        .cc-ring {
+          width: 16px; height: 16px;
+          border: 2px solid #3b82f6;
+          background: rgba(59, 130, 246, .1);
+          box-shadow: 0 0 12px rgba(59, 130, 246, .45);
+          transition: opacity .15s ease, background-color .2s ease, border-color .2s ease;
         }
-
-        /* Custom glow effects for different states */
-        .custom-cursor[style*="border: 2px solid rgb(59, 130, 246)"] {
-          box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
-        }
-
-        .custom-cursor[style*="border: 2px solid rgb(37, 99, 235)"] {
-          box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
-        }
-
-        .custom-cursor[style*="border: 3px solid rgb(29, 78, 216)"] {
-          box-shadow: 0 0 20px rgba(29, 78, 216, 0.6);
-        }
-
-        .custom-cursor[style*="border: 2px solid rgb(30, 64, 175)"] {
-          box-shadow: 0 0 15px rgba(30, 64, 175, 0.5);
-        }
+        .cc-ring[data-state="link"] { background: rgba(59, 130, 246, .2); }
+        .cc-ring[data-state="button"] { background: rgba(59, 130, 246, .28); border-color: #2563eb; }
+        .cc-ring[data-state="input"] { background: rgba(59, 130, 246, .15); border-color: #60a5fa; }
+        .cc-ring[data-state="download"] { background: rgba(59, 130, 246, .35); border-color: #22d3ee; }
+        .cc-dot { width: 4px; height: 4px; background: #60a5fa; }
       `}</style>
     </>
   );
-};
-
-export default CustomCursor;
+}

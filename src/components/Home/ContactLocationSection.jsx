@@ -263,7 +263,7 @@ const ContactLocationSection = () => {
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={inView ? { opacity: 1, y: 0 } : {}}
                                     transition={{ delay: 0.8 }}
-                                    className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-sm rounded-lg p-3 text-white text-sm"
+                                    className="absolute bottom-4 left-4 bg-black/70 rounded-lg p-3 text-white text-sm"
                                 >
                                     <div className="flex items-center gap-2">
                                         <Navigation size={16} />
@@ -282,7 +282,7 @@ const ContactLocationSection = () => {
                             <motion.div
                                 variants={itemVariants}
                                 whileHover={{ scale: 1.02 }}
-                                className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50 shadow-xl"
+                                className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-2xl p-6 border border-gray-700/50 shadow-xl"
                             >
                                 <div className="flex items-start gap-4 mb-4">
                                     <div className="bg-blue-500/20 p-3 rounded-xl">
@@ -317,7 +317,7 @@ const ContactLocationSection = () => {
                             {/* Contact Details */}
                             <motion.div
                                 variants={itemVariants}
-                                className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50"
+                                className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-2xl p-6 border border-gray-700/50"
                             >
                                 <h3 className="text-xl font-bold text-white mb-4">
                                     Direct Contact
@@ -358,7 +358,7 @@ const ContactLocationSection = () => {
                         {/* Contact Form */}
                         <motion.div
                             variants={containerVariants}
-                            className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-gray-700 shadow-2xl"
+                            className="bg-gray-800/50 rounded-2xl p-6 md:p-8 border border-gray-700 shadow-2xl"
                         >
                             <h3 className="text-2xl font-bold text-white mb-6">Send Me a Message</h3>
 
@@ -490,7 +490,7 @@ const ContactLocationSection = () => {
                         {/* Social Media Links */}
                         <motion.div
                             variants={containerVariants}
-                            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50"
+                            className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-2xl p-6 border border-gray-700/50"
                         >
                             <h3 className="text-xl font-bold text-white mb-6">
                                 Connect With Me
@@ -505,7 +505,7 @@ const ContactLocationSection = () => {
                                         variants={itemVariants}
                                         whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.95 }}
-                                        className={`flex flex-col items-center justify-center p-4 rounded-xl ${link.bgColor} border border-gray-700 backdrop-blur-sm hover:shadow-lg transition-all duration-300 group`}
+                                        className={`flex flex-col items-center justify-center p-4 rounded-xl ${link.bgColor} border border-gray-700 hover:shadow-lg transition-all duration-300 group`}
                                     >
                                         <motion.div
                                             whileHover={{ scale: 1.1, rotate: 5 }}

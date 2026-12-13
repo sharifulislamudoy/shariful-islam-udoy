@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { motion, useScroll, useSpring } from 'framer-motion';
+import { runTickers } from './scrollState';
 
 // Buttery inertial scrolling (Lenis) + a glowing reading-progress bar.
 export default function SmoothScroll() {
@@ -11,15 +12,26 @@ export default function SmoothScroll() {
     const lenis = reduce
       ? null
       : new Lenis({
-          autoRaf: true,
-          lerp: 0.085,
-          wheelMultiplier: 0.95,
-          touchMultiplier: 1.4,
+          autoRaf: false,
+          lerp: 0.12,
+          wheelMultiplier: 1,
           smoothWheel: true,
+          // Let inner scrollers (e.g. the chat log) scroll only when they
+          // actually can; otherwise the wheel keeps scrolling the page.
+          allowNestedScroll: true,
         });
     window.__lenis = lenis;
 
+    let raf = 0;
+    const loop = (time) => {
+      lenis?.raf(time);
+      runTickers(time);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
     return () => {
+      cancelAnimationFrame(raf);
       lenis?.destroy();
       window.__lenis = null;
     };

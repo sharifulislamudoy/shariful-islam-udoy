@@ -62,7 +62,7 @@ const EducationCard = ({ edu }) => {
   const Icon = edu.icon;
 
   return (
-    <div className="group relative h-full overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
+    <div className="group relative h-full overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
       <div
         className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${edu.color} opacity-5 transition-opacity duration-300 group-hover:opacity-10`}
       />

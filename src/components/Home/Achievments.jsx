@@ -60,7 +60,7 @@ const AchievementHeader = () => (
 );
 
 const AchievementCard = ({ achievement }) => (
-  <div className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-yellow-500/40 xl:p-6">
+  <div className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 transition-colors duration-300 hover:border-yellow-500/40 xl:p-6">
     <div
       className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${achievement.color} opacity-5 transition-opacity duration-300 group-hover:opacity-10`}
     />
@@ -101,7 +101,7 @@ const AchievementCard = ({ achievement }) => (
 );
 
 const AchievementNote = () => (
-  <div className="mx-auto max-w-2xl rounded-xl border border-gray-700 bg-gray-800/30 p-4 text-center backdrop-blur-sm">
+  <div className="mx-auto max-w-2xl rounded-xl border border-gray-700 bg-gray-800/30 p-4 text-center">
     <p className="text-sm text-gray-400">
       <strong>Note:</strong> All certificates and documents are hosted on
       Google Drive. You can view them directly in the preview or open
