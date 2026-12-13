@@ -13,6 +13,7 @@ import Projects from '../components/Projects/Projects';
 import AnimeCompanion from '../components/Home/AnimeCompanion';
 import SmoothScroll from '../components/3d/SmoothScroll';
 import { scrollToTarget } from '../components/3d/scrollState';
+import { recordVisit } from '../Shared/visitCounter';
 
 // Start downloading the 3D scene while the intro animation plays.
 const loadScene = () => import('../components/3d/Scene3D');
@@ -22,6 +23,7 @@ const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    recordVisit();
     loadScene();
     const timer = setTimeout(() => setIsLoading(false), 3500);
     return () => clearTimeout(timer);

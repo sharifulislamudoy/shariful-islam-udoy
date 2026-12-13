@@ -133,8 +133,8 @@ const Education = () => {
   );
   const firstOpacity = useTransform(
     scrollYProgress,
-    [0, 0.06],
-    [0, 1]
+    // JS-computed: native ScrollTimeline mis-maps opacity on tall sections
+    (v) => Math.min(1, Math.max(0, (v - 0) / (0.06 - 0)))
   );
 
   const secondX = useTransform(
@@ -144,8 +144,8 @@ const Education = () => {
   );
   const secondOpacity = useTransform(
     scrollYProgress,
-    [0.25, 0.31],
-    [0, 1]
+    // JS-computed: native ScrollTimeline mis-maps opacity on tall sections
+    (v) => Math.min(1, Math.max(0, (v - 0.25) / (0.31 - 0.25)))
   );
 
   const thirdX = useTransform(
@@ -155,8 +155,8 @@ const Education = () => {
   );
   const thirdOpacity = useTransform(
     scrollYProgress,
-    [0.5, 0.56],
-    [0, 1]
+    // JS-computed: native ScrollTimeline mis-maps opacity on tall sections
+    (v) => Math.min(1, Math.max(0, (v - 0.5) / (0.56 - 0.5)))
   );
 
   const cardAnimations = [
@@ -221,7 +221,7 @@ const Education = () => {
         ref={scrollSectionRef}
         className="education-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 py-5 xl:px-13">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 pt-20 pb-5 xl:px-13">
           <div className="mx-auto w-full max-w-7xl">
             <EducationHeader />
 
