@@ -78,24 +78,25 @@ function makeGlowTexture(inner = 'rgba(120,220,255,1)', outer = 'rgba(37,99,235,
 /* ------------------------------------------------------------------ */
 
 function TechLogo({ geometry, color, layout }) {
+  const dim = layout.dim || 0;
   const ref = useRef();
-  const spin = useRef({ angle: 0, vel: 0 });
 
   const material = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color,
+        // Logos behind the text are blended toward the background colour.
+        color: new THREE.Color(color).lerp(new THREE.Color('#0b1636'), dim),
         metalness: 0.5,
         roughness: 0.28,
         emissive: color,
-        emissiveIntensity: 0.08,
-        envMapIntensity: 1.4,
+        emissiveIntensity: 0.08 * (1 - dim),
+        envMapIntensity: 1.4 * (1 - dim),
       }),
-    [color]
+    [color, dim]
   );
   useEffect(() => () => material.dispose(), [material]);
 
-  useFrame((state, dt) => {
+  useFrame((state) => {
     const m = ref.current;
     if (!m) return;
     const t = state.clock.elapsedTime;
@@ -111,25 +112,12 @@ function TechLogo({ geometry, color, layout }) {
     let y = base * range + scrollUnits;
     y = ((((y + range / 2) % range) + range) % range) - range / 2;
 
-    const bob = Math.sin(t * 0.7 + phase) * 0.22 * motionScale;
-    m.position.set(
-      fx * hw + Math.sin(t * 0.35 + phase) * 0.18 * motionScale,
-      y + bob,
-      z
-    );
-
-    // Gentle swing, plus a spin kick from scroll velocity that settles back.
-    const s = spin.current;
-    const kick = Math.min(Math.abs(scrollState.velocity) * 0.0035, 0.35) * motionScale;
-    s.vel = THREE.MathUtils.damp(s.vel, kick, 4, dt);
-    s.angle += s.vel;
-    if (s.vel < 0.004) {
-      const rest = Math.round(s.angle / (Math.PI * 2)) * Math.PI * 2;
-      s.angle = THREE.MathUtils.damp(s.angle, rest, 1.5, dt);
-    }
-    m.rotation.y = Math.sin(t * 0.45 + phase) * 0.55 * motionScale + s.angle;
-    m.rotation.x = Math.sin(t * 0.3 + phase * 2) * 0.18 * motionScale;
-    m.rotation.z = Math.sin(t * 0.25 + phase) * 0.08 * motionScale;
+    // Slow, calm float: nothing reacts to scroll speed or the mouse.
+    const bob = Math.sin(t * 0.5 + phase) * 0.15 * motionScale;
+    m.position.set(fx * hw + Math.sin(t * 0.3 + phase) * 0.1 * motionScale, y + bob, z);
+    m.rotation.y = Math.sin(t * 0.35 + phase) * 0.4 * motionScale;
+    m.rotation.x = Math.sin(t * 0.25 + phase * 2) * 0.12 * motionScale;
+    m.rotation.z = 0;
     m.scale.setScalar(scale);
   });
 
@@ -164,19 +152,27 @@ function TechField({ compact }) {
     const rand = mulberry32(7);
     const icons = TECH_ICONS.filter((i) => geometries[i.id]);
     const list = compact ? icons.slice(0, 9) : icons;
+    // Spread the logos over the whole screen on a jittered grid. Logos near
+    // the centre (behind the text) sit deeper, so fog keeps them subtle.
+    const cols = compact ? 3 : 4;
+    const rows = Math.ceil(list.length / cols);
     return list.map((icon, i) => {
-      const side = i % 2 === 0 ? 1 : -1;
-      const z = -4 - rand() * 9;
-      const nearness = (z + 13) / 9; // 1 = close, 0 = far
-      const minFx = compact ? 0.62 : 0.72 + nearness * 0.12;
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const colCenter = ((col + 0.5) / cols) * 2 - 1; // -1..1
+      const fx = THREE.MathUtils.clamp(colCenter + (rand() - 0.5) * (1.2 / cols), -0.94, 0.94);
+      const centreness = 1 - Math.min(1, Math.abs(fx) / 0.7); // 1 in the middle
+      const z = -7 - centreness * 5 - rand() * 2.5;
       return {
         icon,
         z,
-        fx: side * (minFx + rand() * (0.97 - minFx)),
-        base: i / list.length + (rand() - 0.5) * 0.04,
-        parallax: 0.35 + nearness * 0.35,
-        scale: (compact ? 0.7 : 1.15) * (0.85 + rand() * 0.45),
+        fx,
+        // stagger rows and offset alternate columns so it never looks gridded
+        base: (row + (col % 2) * 0.5 + (rand() - 0.5) * 0.35) / rows,
+        parallax: 0.45 - centreness * 0.15,
+        scale: (compact ? 0.85 : 1.25) * (0.85 + rand() * 0.35),
         phase: rand() * Math.PI * 2,
+        dim: centreness * 0.65,
       };
     });
   }, [geometries, compact]);
@@ -239,7 +235,7 @@ function Dust({ count = 420 }) {
     return g;
   }, [count]);
   useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.12 * (motionScale || 0.0001);
+    if (ref.current) ref.current.rotation.y += dt * 0.08 * motionScale;
   });
   return (
     <points ref={ref} geometry={geometry} rotation={[0.42, 0, 0.18]}>
@@ -263,7 +259,7 @@ function HeroEmblem({ compact }) {
   const shell = useRef();
   const rings = useRef();
   const halo = useRef();
-  const motionRef = useRef({ x: 3, y: 0, z: -3, s: 0, prevX: 3, sections: [], lastLookup: -1 });
+  const motionRef = useRef({ x: 3, y: 0, z: -3, s: 0, sections: [], lastLookup: -1 });
   const core = useRef();
   const glow = useMemo(() => makeGlowTexture(), []);
   const crystalGeo = useMemo(() => new THREE.IcosahedronGeometry(1.05, 0), []);
@@ -330,32 +326,25 @@ function HeroEmblem({ compact }) {
     mv.y = THREE.MathUtils.damp(mv.y, ty, 2.4, dt);
     mv.z = THREE.MathUtils.damp(mv.z, tz, 2.4, dt);
     mv.s = THREE.MathUtils.damp(mv.s, ts, 2.2, dt);
-    const vx = (mv.x - mv.prevX) / Math.max(dt, 1e-4);
-    mv.prevX = mv.x;
-
-    // While gliding between sides the emblem dips slightly, like it's swooping.
-    const travel = Math.min(Math.abs(vx) * 0.06, 0.6);
+    // Bank gently into the glide, based on the remaining distance (smooth,
+    // frame-rate independent — no noisy per-frame velocity).
     const g = root.current;
-    g.position.set(
-      mv.x,
-      mv.y + Math.sin(t * 0.9) * 0.14 * motionScale - travel * 0.6 - THREE.MathUtils.clamp(scrollState.velocity * 0.004, -0.4, 0.4) * motionScale,
-      mv.z
-    );
-    g.scale.setScalar(mv.s * (1 - travel * 0.25));
-    g.rotation.z = THREE.MathUtils.damp(g.rotation.z, -vx * 0.05, 4, dt);
+    g.position.set(mv.x, mv.y + Math.sin(t * 0.6) * 0.1 * motionScale, mv.z);
+    g.scale.setScalar(mv.s);
+    g.rotation.z = THREE.MathUtils.damp(g.rotation.z, THREE.MathUtils.clamp((mv.x - tx) * 0.06, -0.35, 0.35), 3, dt);
 
-    const spinBoost = 1 + Math.abs(vx) * 0.5 + Math.abs(scrollState.velocity) * 0.02;
-    crystal.current.rotation.y += dt * 0.35 * spinBoost * (motionScale || 0.0001);
-    crystal.current.rotation.x = Math.sin(t * 0.4) * 0.25 * motionScale;
-    shell.current.rotation.y -= dt * 0.18 * spinBoost * (motionScale || 0.0001);
-    shell.current.rotation.z += dt * 0.07 * (motionScale || 0.0001);
-    rings.current.rotation.y += dt * 0.25 * spinBoost * (motionScale || 0.0001);
-    body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, pointer.y * 0.25, 3, dt);
-    body.current.rotation.y = THREE.MathUtils.damp(body.current.rotation.y, pointer.x * 0.35, 3, dt);
-    core.current.rotation.y -= dt * 1.1 * (motionScale || 0.0001);
-    core.current.rotation.x += dt * 0.6 * (motionScale || 0.0001);
-    core.current.scale.setScalar(1 + Math.sin(t * 2.2) * 0.08 * motionScale);
-    halo.current.material.opacity = 0.75 + Math.sin(t * 1.6) * 0.12 * motionScale;
+    const spin = motionScale || 0;
+    crystal.current.rotation.y += dt * 0.3 * spin;
+    crystal.current.rotation.x = Math.sin(t * 0.3) * 0.2 * spin;
+    shell.current.rotation.y -= dt * 0.15 * spin;
+    shell.current.rotation.z += dt * 0.05 * spin;
+    rings.current.rotation.y += dt * 0.2 * spin;
+    body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, pointer.y * 0.12 * spin, 1.5, dt);
+    body.current.rotation.y = THREE.MathUtils.damp(body.current.rotation.y, pointer.x * 0.18 * spin, 1.5, dt);
+    core.current.rotation.y -= dt * 0.6 * spin;
+    core.current.rotation.x += dt * 0.35 * spin;
+    core.current.scale.setScalar(1 + Math.sin(t * 1.2) * 0.05 * spin);
+    halo.current.material.opacity = 0.75 + Math.sin(t * 0.9) * 0.08 * spin;
   });
 
   return (
@@ -415,9 +404,9 @@ function HeroEmblem({ compact }) {
           <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.22} toneMapped={false} />
         </mesh>
         <group ref={rings}>
-          <OrbitRing radius={2.05} tilt={[Math.PI / 2.2, 0, 0]} color={RING_COLORS[0]} speed={0.9} offset={0} />
-          <OrbitRing radius={2.3} tilt={[Math.PI / 2, Math.PI / 3, 0]} color={RING_COLORS[1]} speed={-0.7} offset={2} />
-          <OrbitRing radius={2.55} tilt={[Math.PI / 2, -Math.PI / 3, 0]} color={RING_COLORS[2]} speed={0.55} offset={4} />
+          <OrbitRing radius={2.05} tilt={[Math.PI / 2.2, 0, 0]} color={RING_COLORS[0]} speed={0.5} offset={0} />
+          <OrbitRing radius={2.3} tilt={[Math.PI / 2, Math.PI / 3, 0]} color={RING_COLORS[1]} speed={-0.4} offset={2} />
+          <OrbitRing radius={2.55} tilt={[Math.PI / 2, -Math.PI / 3, 0]} color={RING_COLORS[2]} speed={0.3} offset={4} />
         </group>
         <Dust count={compact ? 160 : 300} />
       </group>
@@ -479,7 +468,7 @@ function StarField({ count = 900 }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Camera rig – subtle pointer parallax                                */
+/* Scroll sampling, frame driver, background, camera                    */
 /* ------------------------------------------------------------------ */
 
 function ScrollSampler() {
@@ -499,7 +488,8 @@ function ScrollSampler() {
 function FrameDriver() {
   // Render from the shared ticker (same frame as Lenis), not R3F's own loop.
   const advance = useThree((s) => s.advance);
-  useEffect(() => addTicker((time) => advance(time)), [advance]);
+  // rAF time is in milliseconds; R3F's clock expects seconds.
+  useEffect(() => addTicker((time) => advance(time / 1000)), [advance]);
   return null;
 }
 
@@ -537,12 +527,10 @@ function BackgroundGradient() {
 }
 
 function CameraRig() {
-  useFrame((state, dt) => {
-    const cam = state.camera;
-    cam.position.x = THREE.MathUtils.damp(cam.position.x, pointer.x * 0.7 * motionScale, 2, dt);
-    cam.position.y = THREE.MathUtils.damp(cam.position.y, pointer.y * 0.45 * motionScale, 2, dt);
-    cam.lookAt(0, 0, -4);
-  });
+  useFrame((state) => {
+    // Fixed camera: the background never shifts when the mouse moves.
+    state.camera.lookAt(0, 0, -4);
+  }, -1);
   return null;
 }
 
@@ -589,7 +577,7 @@ export default function Scene3D() {
           onFallback={() => setDpr(1)}
         />
         <BackgroundGradient />
-        <fog attach="fog" args={['#050b1f', 13, 26]} />
+        <fog attach="fog" args={['#050b1f', 14, 30]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[5, 7, 8]} intensity={1.8} color="#dbeafe" />
         <directionalLight position={[-7, -3, -4]} intensity={1.2} color="#3b82f6" />
