@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { answerProjectQuestion } from './projectAssistant';
 import './Hero.css';
+import AnimeCompanion from './AnimeCompanion';
 
 const roles = [
   'MERN Stack Developer',
@@ -308,6 +309,8 @@ export default function Hero() {
           </div>
         </motion.div>
 
+        <div className="hero-chat-wrap">
+          <AnimeCompanion />
         <motion.div
           className="hero-chat"
           initial={{ opacity: 0, y: 20 }}
@@ -523,6 +526,7 @@ export default function Hero() {
             </button>
           </form>
         </motion.div>
+        </div>
       </motion.div>
     </motion.section>
   );
