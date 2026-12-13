@@ -290,7 +290,6 @@ const Skills = () => {
                             bg-gray-800/70
                             border
                             border-gray-700
-                            backdrop-blur-md
                         "
                     >
                         <Sparkles
@@ -542,7 +541,6 @@ const Skills = () => {
                                             p-6
                                             rounded-2xl
                                             bg-gray-900/80
-                                            backdrop-blur-xl
                                             border
                                             border-gray-700/80
                                             group-hover:border-gray-500

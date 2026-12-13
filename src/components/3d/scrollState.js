@@ -30,3 +30,14 @@ export function scrollToTarget(target, offset = -80) {
     window.scrollTo({ top, behavior: 'smooth' });
   }
 }
+
+// One shared animation clock: Lenis updates the scroll position first, then
+// the 3D scene renders in the same frame, so DOM and WebGL never drift apart.
+const tickers = new Set();
+export function addTicker(fn) {
+  tickers.add(fn);
+  return () => tickers.delete(fn);
+}
+export function runTickers(time) {
+  tickers.forEach((fn) => fn(time));
+}

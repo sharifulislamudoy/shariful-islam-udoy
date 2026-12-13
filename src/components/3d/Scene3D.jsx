@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { TECH_ICONS } from './techIcons';
-import { scrollState, SECTION_SIDES } from './scrollState';
+import { scrollState, SECTION_SIDES, addTicker } from './scrollState';
 
 const FOV = 40;
 const CAM_Z = 12;
@@ -43,10 +43,10 @@ function buildIconGeometry(icon) {
   const geometry = new THREE.ExtrudeGeometry(shapes, {
     depth: 2.4,
     bevelEnabled: true,
-    bevelThickness: 0.55,
-    bevelSize: 0.32,
-    bevelSegments: 3,
-    curveSegments: 12,
+    bevelThickness: 0.45,
+    bevelSize: 0.26,
+    bevelSegments: 1,
+    curveSegments: 4,
   });
   geometry.center();
   geometry.rotateX(Math.PI); // SVG is y-down
@@ -83,14 +83,13 @@ function TechLogo({ geometry, color, layout }) {
 
   const material = useMemo(
     () =>
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color,
-        metalness: 0.55,
-        roughness: 0.2,
-        clearcoat: 1,
-        clearcoatRoughness: 0.12,
+        metalness: 0.5,
+        roughness: 0.28,
         emissive: color,
         emissiveIntensity: 0.08,
+        envMapIntensity: 1.4,
       }),
     [color]
   );
@@ -137,19 +136,29 @@ function TechLogo({ geometry, color, layout }) {
   return <mesh ref={ref} geometry={geometry} material={material} />;
 }
 
-function TechField({ compact }) {
-  const geometries = useMemo(() => {
-    const map = {};
+// Logo meshes are built once and cached for the page's lifetime. Building
+// starts in idle time as soon as this module loads (during the intro screen),
+// so nothing heavy happens on the frame the portfolio appears.
+let iconGeometryCache = null;
+function getIconGeometries() {
+  if (!iconGeometryCache) {
+    iconGeometryCache = {};
     TECH_ICONS.forEach((icon) => {
       try {
-        map[icon.id] = buildIconGeometry(icon);
+        iconGeometryCache[icon.id] = buildIconGeometry(icon);
       } catch {
         /* skip an icon that fails to triangulate */
       }
     });
-    return map;
-  }, []);
-  useEffect(() => () => Object.values(geometries).forEach((g) => g.dispose()), [geometries]);
+  }
+  return iconGeometryCache;
+}
+if (typeof window !== 'undefined') {
+  (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => getIconGeometries());
+}
+
+function TechField({ compact }) {
+  const geometries = useMemo(getIconGeometries, []);
 
   const layouts = useMemo(() => {
     const rand = mulberry32(7);
@@ -197,11 +206,11 @@ function OrbitRing({ radius, tilt, color, speed, offset }) {
   return (
     <group rotation={tilt}>
       <mesh>
-        <torusGeometry args={[radius, 0.014, 12, 160]} />
+        <torusGeometry args={[radius, 0.014, 6, 120]} />
         <meshBasicMaterial color={color} transparent opacity={0.85} toneMapped={false} />
       </mesh>
       <mesh ref={sat}>
-        <sphereGeometry args={[0.075, 16, 16]} />
+        <sphereGeometry args={[0.075, 10, 10]} />
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
     </group>
@@ -275,22 +284,27 @@ function HeroEmblem({ compact }) {
     const aspect = width / height;
     dt = Math.min(dt, 0.05);
 
-    // Refresh section element handles now and then (cheap, survives re-renders).
+    // Measure section positions only about once a second (no per-frame
+    // layout reads); in between, compare against the scroll position.
     if (t - mv.lastLookup > 1) {
-      mv.sections = SECTION_SIDES.map(([id, side]) => [document.getElementById(id), side, id]);
+      const sy = window.scrollY;
+      mv.sections = SECTION_SIDES.map(([id, side]) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { id, side, top: r.top + sy, bottom: r.bottom + sy };
+      }).filter(Boolean);
       mv.lastLookup = t;
     }
     let side = 1;
     let active = 'home';
-    const probe = height * 0.45;
+    const probe = scrollState.y + height * 0.45;
     // Walk backwards: the hero is sticky, so it "contains" the probe forever.
     for (let i = mv.sections.length - 1; i >= 0; i--) {
-      const [el, s, id] = mv.sections[i];
-      if (!el) continue;
-      const r = el.getBoundingClientRect();
-      if (r.top <= probe && r.bottom > probe) {
-        side = s;
-        active = id;
+      const sec = mv.sections[i];
+      if (sec.top <= probe && sec.bottom > probe) {
+        side = sec.side;
+        active = sec.id;
         break;
       }
     }
@@ -346,7 +360,7 @@ function HeroEmblem({ compact }) {
 
   return (
     <group ref={root}>
-      <sprite ref={halo} scale={[7.5, 7.5, 1]} position={[0, 0, -1.2]}>
+      <sprite ref={halo} scale={[5.6, 5.6, 1]} position={[0, 0, -1.2]}>
         <spriteMaterial
           map={glow}
           transparent
@@ -373,7 +387,6 @@ function HeroEmblem({ compact }) {
               transparent
               opacity={0.38}
               depthWrite={false}
-              side={THREE.DoubleSide}
               envMapIntensity={1.8}
               flatShading
             />
@@ -406,7 +419,7 @@ function HeroEmblem({ compact }) {
           <OrbitRing radius={2.3} tilt={[Math.PI / 2, Math.PI / 3, 0]} color={RING_COLORS[1]} speed={-0.7} offset={2} />
           <OrbitRing radius={2.55} tilt={[Math.PI / 2, -Math.PI / 3, 0]} color={RING_COLORS[2]} speed={0.55} offset={4} />
         </group>
-        <Dust count={compact ? 240 : 420} />
+        <Dust count={compact ? 160 : 300} />
       </group>
     </group>
   );
@@ -483,6 +496,46 @@ function ScrollSampler() {
   return null;
 }
 
+function FrameDriver() {
+  // Render from the shared ticker (same frame as Lenis), not R3F's own loop.
+  const advance = useThree((s) => s.advance);
+  useEffect(() => addTicker((time) => advance(time)), [advance]);
+  return null;
+}
+
+function BackgroundGradient() {
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    const base = g.createLinearGradient(0, 0, 0, 256);
+    base.addColorStop(0, '#050b1f');
+    base.addColorStop(0.55, '#030712');
+    base.addColorStop(1, '#02040d');
+    g.fillStyle = base;
+    g.fillRect(0, 0, 256, 256);
+    const glowA = g.createRadialGradient(192, 38, 0, 192, 38, 170);
+    glowA.addColorStop(0, 'rgba(30,64,175,0.38)');
+    glowA.addColorStop(1, 'rgba(30,64,175,0)');
+    g.fillStyle = glowA;
+    g.fillRect(0, 0, 256, 256);
+    const glowB = g.createRadialGradient(26, 218, 0, 26, 218, 150);
+    glowB.addColorStop(0, 'rgba(8,145,178,0.2)');
+    glowB.addColorStop(1, 'rgba(8,145,178,0)');
+    g.fillStyle = glowB;
+    g.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    scene.background = tex;
+    return () => {
+      scene.background = null;
+      tex.dispose();
+    };
+  }, [scene]);
+  return null;
+}
+
 function CameraRig() {
   useFrame((state, dt) => {
     const cam = state.camera;
@@ -506,23 +559,40 @@ export default function Scene3D() {
   }, []);
 
   const compact = typeof window !== 'undefined' && window.innerWidth < 768;
+  const deviceDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  const maxDpr = Math.min(deviceDpr, compact ? 1.25 : 1.5);
+  const [dpr, setDpr] = useState(maxDpr);
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0"
-      style={{ opacity: compact ? 0.75 : 1 }}
+      style={compact ? { opacity: 0.8 } : undefined}
     >
       <Canvas
-        dpr={[1, compact ? 1.5 : 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        frameloop="never"
+        dpr={dpr}
+        gl={{
+          antialias: !compact,
+          alpha: false,
+          stencil: false,
+          powerPreference: 'high-performance',
+        }}
         camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 80 }}
       >
+        <FrameDriver />
+        {/* Drop resolution on weaker GPUs instead of dropping frames. */}
+        <PerformanceMonitor
+          onDecline={() => setDpr(1)}
+          onIncline={() => setDpr(maxDpr)}
+          flipflops={3}
+          onFallback={() => setDpr(1)}
+        />
+        <BackgroundGradient />
         <fog attach="fog" args={['#050b1f', 13, 26]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[5, 7, 8]} intensity={1.8} color="#dbeafe" />
         <directionalLight position={[-7, -3, -4]} intensity={1.2} color="#3b82f6" />
-        <pointLight position={[0, 0, 4]} intensity={18} distance={18} color="#22d3ee" />
 
         <Environment resolution={256} frames={1}>
           <Lightformer form="rect" intensity={2.4} color="#e0f2fe" position={[0, 6, 4]} scale={[12, 2, 1]} rotation-x={Math.PI / 2} />
@@ -533,7 +603,7 @@ export default function Scene3D() {
 
         <ScrollSampler />
         <CameraRig />
-        <StarField count={compact ? 450 : 900} />
+        <StarField count={compact ? 260 : 520} />
         <TechField compact={compact} />
         <HeroEmblem compact={compact} />
       </Canvas>

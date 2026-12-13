@@ -83,7 +83,7 @@ const ExperienceCard = ({ experience }) => {
   const Icon = experience.icon;
 
   return (
-    <div className="group flex h-full flex-col rounded-xl border border-gray-700/50 bg-gray-800/50 p-5 backdrop-blur-sm transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
+    <div className="group flex h-full flex-col rounded-xl border border-gray-700/50 bg-gray-800/50 p-5 transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
       <div className="mb-4 flex items-start gap-3">
         <div className="shrink-0 rounded-lg bg-gradient-to-r from-blue-500 to-cyan-500 p-2">
           <Icon className="text-white" size={20} />
@@ -153,7 +153,7 @@ const ExperienceCard = ({ experience }) => {
 
 const ExperienceFooter = () => (
   <div className="text-center">
-    <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-gray-700/50 bg-gray-800/50 px-5 py-3 backdrop-blur-sm">
+    <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-gray-700/50 bg-gray-800/50 px-5 py-3">
       <TrendingUp className="shrink-0 text-cyan-400" size={20} />
 
       <span className="text-sm text-gray-300 md:text-base">

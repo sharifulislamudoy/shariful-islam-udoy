@@ -63,16 +63,25 @@ const Navbar = () => {
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('scroll', handleSectionChange);
+    // Coalesce scroll work into at most one update per animation frame.
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        handleScroll();
+        handleSectionChange();
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
     checkAdminStatus();
     
     // Set up interval to check admin status
     const interval = setInterval(checkAdminStatus, 5000);
     
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('scroll', handleSectionChange);
+      window.removeEventListener('scroll', onScroll);
       clearInterval(interval);
     };
   }, []);
@@ -98,8 +107,8 @@ const Navbar = () => {
       transition={{ duration: 0.6 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled 
-          ? 'bg-transparent backdrop-blur-md border-b border-gray-800 shadow-2xl' 
-          : 'bg-gradient-to-lr from-gray-900 via-black to-gray-900/95 backdrop-blur-sm'
+          ? 'bg-[#050b1f]/90 border-b border-gray-800 shadow-2xl' 
+          : 'bg-gradient-to-b from-[#050b1f]/90 to-transparent'
       }`}
     >
       <div className="w-11/12 mx-auto px-2 lg:px-12">
@@ -191,7 +200,7 @@ const Navbar = () => {
             opacity: isMobileMenuOpen ? 1 : 0
           }}
           transition={{ duration: 0.3 }}
-          className="md:hidden overflow-hidden bg-black backdrop-blur-md rounded-lg border border-gray-700"
+          className="md:hidden overflow-hidden bg-black rounded-lg border border-gray-700"
         >
           <div className="py-4 space-y-2">
             {navItems.map((item, index) => (

@@ -60,7 +60,6 @@ export default function Hero() {
   const heroOpacity = useTransform(scrollY, [0, vh * 0.75], [1, 0]);
   const heroScale = useTransform(scrollY, [0, vh], [1, 0.92]);
   const heroY = useTransform(scrollY, [0, vh], [0, -60]);
-  const heroBlur = useTransform(scrollY, [vh * 0.2, vh * 0.8], ['blur(0px)', 'blur(6px)']);
 
   const [roleIndex, setRoleIndex] = useState(0);
   const [roleText, setRoleText] = useState('');
@@ -268,7 +267,7 @@ export default function Hero() {
     >
       <motion.div
         className="hero-stack__inner"
-        style={{ opacity: heroOpacity, scale: heroScale, y: heroY, filter: heroBlur }}
+        style={{ opacity: heroOpacity, scale: heroScale, y: heroY, willChange: 'transform, opacity' }}
       >
         <motion.div
           className="hero-stack__copy"
@@ -329,7 +328,6 @@ export default function Hero() {
 
           <div
             className="hero-chat__messages"
-            data-lenis-prevent
             ref={messagesRef}
             role="log"
             aria-live="polite"
