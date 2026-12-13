@@ -190,8 +190,8 @@ const Experience = () => {
 
   const firstOpacity = useTransform(
     scrollYProgress,
-    [0, 0.08],
-    [0, 1]
+    // JS-computed: native ScrollTimeline mis-maps opacity on tall sections
+    (v) => Math.min(1, Math.max(0, (v - 0) / (0.08 - 0)))
   );
 
   const secondY = useTransform(
@@ -202,8 +202,8 @@ const Experience = () => {
 
   const secondOpacity = useTransform(
     scrollYProgress,
-    [0.25, 0.33],
-    [0, 1]
+    // JS-computed: native ScrollTimeline mis-maps opacity on tall sections
+    (v) => Math.min(1, Math.max(0, (v - 0.25) / (0.33 - 0.25)))
   );
 
   const thirdY = useTransform(
@@ -214,8 +214,8 @@ const Experience = () => {
 
   const thirdOpacity = useTransform(
     scrollYProgress,
-    [0.5, 0.58],
-    [0, 1]
+    // JS-computed: native ScrollTimeline mis-maps opacity on tall sections
+    (v) => Math.min(1, Math.max(0, (v - 0.5) / (0.58 - 0.5)))
   );
 
   const cardAnimations = [
@@ -282,7 +282,7 @@ const Experience = () => {
         ref={scrollSectionRef}
         className="experience-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 py-5 xl:px-13">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 pt-20 pb-5 xl:px-13">
           <div className="mx-auto w-full max-w-7xl">
             <ExperienceHeader />
 
