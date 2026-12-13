@@ -10,6 +10,7 @@ import Achievements from '../components/Home/Achievments';
 import ContactLocationSection from '../components/Home/ContactLocationSection';
 import SkillSection from '../components/Home/Skills';
 import Projects from '../components/Projects/Projects';
+import AnimeCompanion from '../components/Home/AnimeCompanion';
 import SmoothScroll from '../components/3d/SmoothScroll';
 import { scrollToTarget } from '../components/3d/scrollState';
 
@@ -71,6 +72,7 @@ const Home = () => {
             </div>
 
             <MessageButton />
+            <AnimeCompanion />
           </React.Fragment>
         )}
       </AnimatePresence>
