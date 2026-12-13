@@ -1,20 +1,26 @@
 import { useEffect, useRef } from 'react';
 import { addTicker } from '../3d/scrollState';
 import { pointerState, startPointerTracking, tickPointer } from '../3d/pointerState';
+import './AnimeCompanion.css';
 
 /*
-  The anime character peeking over the project-assistant panel.
-  A tiny WebGL quad: the artwork plus a hand-made depth map (R = depth,
-  G = head weight, B = torso). Shifting texture lookups by depth toward the
-  pointer makes the head turn and look at the cursor; a light from the
-  pointer's side rims the edges. One draw call, paused while off-screen.
+  Anime companion pinned to the bottom-right corner of the home page.
+  A tiny WebGL quad: head-and-shoulders artwork plus a hand-made depth map
+  (R = depth, G = head weight, B = torso).
+  - Face: texture lookups shift by depth toward the pointer, so the head
+    turns to face it.
+  - Eyes: inside two eye ellipses the iris is shifted further, so the eyes
+    look at the pointer too.
+  - The look direction is the exact direction from his face to the pointer,
+    so he stays aligned with the cursor wherever it is.
+  One draw call per frame; nothing runs while the tab is hidden.
 */
 
 const VERT = `
 attribute vec2 aPos;
 varying vec2 vUv;
 void main() {
-  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); // y down
+  vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); // y down, like the image
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`;
 
@@ -22,10 +28,19 @@ const FRAG = `
 precision mediump float;
 uniform sampler2D uImg;
 uniform sampler2D uDepth;
-uniform vec2 uLook;    // -1..1, y down
+uniform vec2 uLook;    // look direction * strength, -1..1, y down
 uniform float uBreath; // -1..1
 uniform float uReveal; // 0..1 fade-in
 varying vec2 vUv;
+
+// Eye ellipses in image UV (centre.xy, radius.zw).
+const vec4 EYE_L = vec4(0.334, 0.286, 0.030, 0.013);
+const vec4 EYE_R = vec4(0.442, 0.252, 0.038, 0.016);
+
+float eyeMask(vec2 uv, vec4 e) {
+  vec2 d = (uv - e.xy) / e.zw;
+  return 1.0 - smoothstep(0.55, 1.0, dot(d, d));
+}
 
 void main() {
   vec3 m = texture2D(uDepth, vUv).rgb;
@@ -33,27 +48,34 @@ void main() {
   float head = m.g;
   float torso = m.b;
 
-  // Near parts move further toward the pointer -> the head turns to look.
-  vec2 shift = uLook * vec2(0.05, 0.03) * depth * (0.25 + 0.75 * head);
-  shift.y += uBreath * 0.004 * torso;
+  // Head turn: near parts (nose, face) move further toward the pointer.
+  vec2 shift = uLook * vec2(0.036, 0.024) * depth * (0.2 + 0.8 * head);
+  shift.y += uBreath * 0.003 * torso;
   vec2 uv = vUv - shift;
+
+  // Eyes: move the iris inside the eye opening toward the pointer.
+  float eyes = max(eyeMask(uv, EYE_L), eyeMask(uv, EYE_R));
+  uv -= uLook * vec2(0.010, 0.0045) * eyes;
 
   vec4 c = texture2D(uImg, uv);
 
-  // Light from the pointer's side, using the depth map's slope as a normal.
-  float e = 0.006;
+  // Soft light from the pointer's side, using the depth map's slope.
+  float e = 0.008;
   float dx = texture2D(uDepth, uv + vec2(e, 0.0)).r - texture2D(uDepth, uv - vec2(e, 0.0)).r;
   float dy = texture2D(uDepth, uv + vec2(0.0, e)).r - texture2D(uDepth, uv - vec2(0.0, e)).r;
-  vec2 slope = vec2(-dx, -dy) * 9.0;
+  vec2 slope = vec2(-dx, -dy) * 8.0;
   float facing = clamp(dot(slope, normalize(uLook + vec2(0.0001))), 0.0, 1.0);
-  float lit = facing * clamp(length(uLook) * 1.4, 0.0, 1.0);
-  c.rgb += vec3(0.2, 0.7, 1.0) * lit * 0.55 * c.a;
+  c.rgb += vec3(0.2, 0.7, 1.0) * facing * clamp(length(uLook), 0.0, 1.0) * 0.45 * c.a;
 
-  // Fade out below the shoulders (that part sits behind the panel).
-  float fade = 1.0 - smoothstep(0.32, 0.62, vUv.y);
+  // Chest fades into the corner.
+  float fade = 1.0 - smoothstep(0.78, 0.99, vUv.y);
   float a = c.a * fade * uReveal;
   gl_FragColor = vec4(c.rgb * a, a); // premultiplied
 }`;
+
+// Face centre (between the eyes) in image UV, used to aim the look.
+const FACE_U = 0.39;
+const FACE_V = 0.29;
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -108,15 +130,10 @@ export default function AnimeCompanion() {
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let disposed = false;
-    let ready = false;
-    let visible = true;
     let removeTicker = () => {};
-    const look = { x: 0, y: 0 };
+    const look = { x: -0.6, y: -0.6 };
     let reveal = 0;
     let start = 0;
-    let u = {};
-    let frame = 0;
-    let rect = canvas.getBoundingClientRect();
 
     const prog = gl.createProgram();
     gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
@@ -129,7 +146,7 @@ export default function AnimeCompanion() {
     const loc = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    u = {
+    const u = {
       img: gl.getUniformLocation(prog, 'uImg'),
       depth: gl.getUniformLocation(prog, 'uDepth'),
       look: gl.getUniformLocation(prog, 'uLook'),
@@ -139,10 +156,13 @@ export default function AnimeCompanion() {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+    // The canvas is fixed, so its rect only changes on resize.
+    let rect = canvas.getBoundingClientRect();
     const resize = () => {
+      rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -152,13 +172,11 @@ export default function AnimeCompanion() {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
-    io.observe(canvas);
-
     const base = import.meta.env.BASE_URL;
-    Promise.all([loadImage(`${base}hero/anime.webp`), loadImage(`${base}hero/anime-depth.png`)])
+    Promise.all([
+      loadImage(`${base}hero/anime-bust.webp`),
+      loadImage(`${base}hero/anime-bust-depth.png`),
+    ])
       .then(([img, depth]) => {
         if (disposed) return;
         texture(gl, img, 0);
@@ -166,25 +184,26 @@ export default function AnimeCompanion() {
         gl.uniform1i(u.img, 0);
         gl.uniform1i(u.depth, 1);
         resize();
-        ready = true;
 
         removeTicker = addTicker((time) => {
-          if (!visible || document.hidden) return;
+          if (document.hidden) return;
           if (!start) start = time;
           tickPointer(time);
 
-          // Pointer relative to the character's head on screen (the rect is
-          // re-measured every few frames, not every frame).
-          if (frame++ % 12 === 0) rect = canvas.getBoundingClientRect();
-          const r = rect;
-          const headX = r.left + r.width * 0.42;
-          const headY = r.top + r.height * 0.13;
-          const range = Math.max(320, window.innerWidth * 0.35);
-          const tx = Math.max(-1, Math.min(1, (pointerState.sx - headX) / range));
-          const ty = Math.max(-1, Math.min(1, (pointerState.sy - headY) / range));
-          look.x += (tx - look.x) * 0.12;
-          look.y += (ty - look.y) * 0.12;
-          reveal = Math.min(1, reveal + 0.03);
+          // Exact direction from his face to the pointer. Strength ramps up
+          // over the first ~200px, then stays full, so the face always points
+          // along the line to the cursor rather than drifting to a corner.
+          const faceX = rect.left + rect.width * FACE_U;
+          const faceY = rect.top + rect.height * FACE_V;
+          const dx = pointerState.sx - faceX;
+          const dy = pointerState.sy - faceY;
+          const dist = Math.hypot(dx, dy) || 1;
+          const strength = Math.min(1, dist / 200);
+          const tx = (dx / dist) * strength;
+          const ty = (dy / dist) * strength;
+          look.x += (tx - look.x) * 0.16;
+          look.y += (ty - look.y) * 0.16;
+          reveal = Math.min(1, reveal + 0.025);
 
           gl.clearColor(0, 0, 0, 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
@@ -202,10 +221,13 @@ export default function AnimeCompanion() {
       disposed = true;
       removeTicker();
       ro.disconnect();
-      io.disconnect();
-      if (ready) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="anime-companion" aria-hidden="true" />;
+  return (
+    <div className="anime-companion" aria-hidden="true">
+      <span className="anime-companion__glow" />
+      <canvas ref={canvasRef} className="anime-companion__canvas" />
+    </div>
+  );
 }
