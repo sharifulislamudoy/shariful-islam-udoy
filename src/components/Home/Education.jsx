@@ -188,8 +188,8 @@ const Education = () => {
       `}</style>
 
       {/* Mobile এবং কম উচ্চতার screen */}
-      <section className="education-stacked overflow-x-hidden bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30 px-5 py-20">
-        <div className="mx-auto max-w-2xl">
+      <section className="education-stacked overflow-x-hidden bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30 py-20">
+        <div className="site-container [&>*]:mx-auto [&>*]:max-w-3xl">
           <EducationHeader />
 
           <div className="mt-10">
@@ -221,8 +221,8 @@ const Education = () => {
         ref={scrollSectionRef}
         className="education-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden px-8 pt-20 pb-5 xl:px-13">
-          <div className="mx-auto w-full max-w-7xl">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-5">
+          <div className="site-container">
             <EducationHeader />
 
             <div className="mt-9 grid grid-cols-3 items-stretch gap-5 xl:gap-6">

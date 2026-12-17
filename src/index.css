@@ -20,3 +20,25 @@ body {
   width: 100%;
   color: #f9fafb;
 }
+/* One shared content width for every section: content up to max-w-7xl
+   (80rem) with the same side gutter, so all left/right edges line up. */
+:root {
+  --site-max: 80rem;
+  --site-gutter: 1.25rem;
+  /* Side padding for full-width rows (e.g. the Projects track) so their
+     content starts on the same line as .site-container content. */
+  --site-inset: max(var(--site-gutter), calc((100% - var(--site-max)) / 2));
+}
+@media (min-width: 640px) {
+  :root { --site-gutter: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  :root { --site-gutter: 2rem; }
+}
+.site-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--site-max) + 2 * var(--site-gutter));
+  margin-inline: auto;
+  padding-inline: var(--site-gutter);
+}

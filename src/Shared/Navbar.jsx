@@ -128,7 +128,7 @@ const Navbar = () => {
           : 'bg-gradient-to-b from-[#050b1f]/90 to-transparent'
       }`}
     >
-      <div className="w-11/12 mx-auto px-2 lg:px-12">
+      <div className="site-container">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo - Left Side */}
           <motion.div
@@ -159,7 +159,7 @@ const Navbar = () => {
 
           <div className="flex items-center gap-3 md:gap-5">
           {/* Desktop Navigation - Right Side */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden lg:flex items-center gap-1 xl:gap-4">
             {navItems.map((item, index) => (
               <motion.div
                 key={item.name}
@@ -169,7 +169,7 @@ const Navbar = () => {
               >
                 <button
                   onClick={() => scrollToSection(item.href)}
-                  className={`relative px-3 py-2 text-sm font-medium transition-all duration-300 group ${
+                  className={`relative px-2 xl:px-3 py-2 text-sm font-medium transition-all duration-300 group ${
                     activeSection === item.href.substring(1)
                       ? 'text-cyan-400'
                       : 'text-gray-300 hover:text-white'
@@ -206,7 +206,7 @@ const Navbar = () => {
           <motion.button
             whileTap={{ scale: 0.9 }}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 border border-gray-700 rounded-lg bg-gray-950 text-gray-300 hover:text-white hover:bg-gray-900 transition-colors"
+            className="lg:hidden p-2 border border-gray-700 rounded-lg bg-gray-950 text-gray-300 hover:text-white hover:bg-gray-900 transition-colors"
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </motion.button>
@@ -221,7 +221,7 @@ const Navbar = () => {
             opacity: isMobileMenuOpen ? 1 : 0
           }}
           transition={{ duration: 0.3 }}
-          className="md:hidden overflow-hidden bg-black rounded-lg border border-gray-700"
+          className="lg:hidden overflow-hidden bg-black rounded-lg border border-gray-700"
         >
           <div className="py-4 space-y-2">
             {navItems.map((item, index) => (

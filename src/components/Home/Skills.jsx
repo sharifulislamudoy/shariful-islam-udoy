@@ -153,9 +153,6 @@ const Skills = () => {
                 overflow-hidden
                 py-20
                 lg:py-32
-                px-4
-                md:px-8
-                lg:px-14
                 bg-gradient-to-br
                 from-gray-950/30
                 via-transparent
@@ -264,7 +261,7 @@ const Skills = () => {
                 "
             />
 
-            <div className="relative z-10 w-full max-w-7xl mx-auto">
+            <div className="relative z-10 site-container">
                 {/* ========================================
                     SECTION HEADER
                 ======================================== */}
