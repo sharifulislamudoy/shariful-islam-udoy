@@ -1,0 +1,63 @@
+/* Intro loader: chevrons fly in from the screen edges, then a slash splits
+   the middle. Transform/opacity-only CSS animations run on the compositor,
+   so they stay smooth while the 3D scene compiles on the main thread. */
+.intro-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 70; /* above the scroll progress bar (z-60) */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #0b1636 0%, #030712 70%);
+}
+.intro-loader__mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(56px, 12vw, 144px);
+  color: #3b82f6;
+  font-size: clamp(64px, 11vw, 120px);
+}
+.intro-loader__chevron {
+  display: flex;
+  filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.85));
+  will-change: transform;
+}
+.intro-loader__chevron--left {
+  animation: intro-from-left 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.intro-loader__chevron--right {
+  animation: intro-from-right 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.intro-loader__slash {
+  width: 6px;
+  height: 120vh;
+  border-radius: 999px;
+  background: linear-gradient(180deg, transparent, #3b82f6 25%, #22d3ee 50%, #3b82f6 75%, transparent);
+  box-shadow: 0 0 12px #3b82f6, 0 0 26px rgba(34, 211, 238, 0.6);
+  /* out of the layout so it never pushes the chevrons off centre */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -60vh 0 0 -3px;
+  transform: rotate(20deg) scaleY(0);
+  animation: intro-slash 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+  will-change: transform;
+}
+@keyframes intro-from-left {
+  from { transform: translateX(calc(-50vw - 100%)); }
+  to { transform: translateX(0); }
+}
+@keyframes intro-from-right {
+  from { transform: translateX(calc(50vw + 100%)); }
+  to { transform: translateX(0); }
+}
+@keyframes intro-slash {
+  from { transform: rotate(20deg) scaleY(0); }
+  to { transform: rotate(20deg) scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader__chevron--left,
+  .intro-loader__chevron--right,
+  .intro-loader__slash { animation-duration: 1ms; animation-delay: 0s; }
+}
