@@ -8,7 +8,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #0b1636 0%, #030712 70%);
+  background: #000;
 }
 .intro-loader__mark {
   position: relative;

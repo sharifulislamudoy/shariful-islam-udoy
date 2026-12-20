@@ -124,8 +124,8 @@ const Navbar = () => {
       transition={{ duration: 0.6 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled 
-          ? 'bg-[#050b1f]/90 border-b border-gray-800 shadow-2xl' 
-          : 'bg-gradient-to-b from-[#050b1f]/90 to-transparent'
+          ? 'bg-black/90 border-b border-gray-800 shadow-2xl' 
+          : 'bg-gradient-to-b from-black/90 to-transparent'
       }`}
     >
       <div className="site-container">

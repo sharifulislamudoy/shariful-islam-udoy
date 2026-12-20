@@ -44,10 +44,7 @@ const Home = () => {
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 60% at 75% 15%, rgba(30,64,175,0.35) 0%, transparent 60%), radial-gradient(ellipse 70% 60% at 10% 85%, rgba(8,145,178,0.18) 0%, transparent 60%), linear-gradient(180deg, #050b1f 0%, #030712 55%, #02040d 100%)',
-        }}
+        style={{ background: '#000' }}
       />
       {/* Mounted under the intro screen so shaders compile before it lifts. */}
       <SmoothScroll />
