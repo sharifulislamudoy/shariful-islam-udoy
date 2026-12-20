@@ -25,7 +25,7 @@ const Home = () => {
   useEffect(() => {
     recordVisit();
     loadScene();
-    const timer = setTimeout(() => setIsLoading(false), 3500);
+    const timer = setTimeout(() => setIsLoading(false), 1600);
     return () => clearTimeout(timer);
   }, []);
 
