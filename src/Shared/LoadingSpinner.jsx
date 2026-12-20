@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { IoIosArrowBack, IoIosArrowForward } from 'react-icons/io';
 import './LoadingSpinner.css';
 
-// Total intro ≈ 1.1s of motion; Home lifts it shortly after (see INTRO_MS).
+// ≈1.9s of motion, then a short hold; Home lifts it at 3s.
 const LoadingSpinner = () => (
   <motion.div
     initial={{ opacity: 1 }}

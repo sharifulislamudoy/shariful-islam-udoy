@@ -86,7 +86,7 @@ function TechLogo({ geometry, color, layout }) {
     () =>
       new THREE.MeshStandardMaterial({
         // Logos behind the text are blended toward the background colour.
-        color: new THREE.Color(color).lerp(new THREE.Color('#0b1636'), dim),
+        color: new THREE.Color(color).lerp(new THREE.Color('#06080f'), dim),
         metalness: 0.5,
         roughness: 0.28,
         emissive: color,
@@ -513,31 +513,10 @@ function FrameDriver() {
 function BackgroundGradient() {
   const scene = useThree((s) => s.scene);
   useEffect(() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 256;
-    const g = c.getContext('2d');
-    const base = g.createLinearGradient(0, 0, 0, 256);
-    base.addColorStop(0, '#050b1f');
-    base.addColorStop(0.55, '#030712');
-    base.addColorStop(1, '#02040d');
-    g.fillStyle = base;
-    g.fillRect(0, 0, 256, 256);
-    const glowA = g.createRadialGradient(192, 38, 0, 192, 38, 170);
-    glowA.addColorStop(0, 'rgba(30,64,175,0.38)');
-    glowA.addColorStop(1, 'rgba(30,64,175,0)');
-    g.fillStyle = glowA;
-    g.fillRect(0, 0, 256, 256);
-    const glowB = g.createRadialGradient(26, 218, 0, 26, 218, 150);
-    glowB.addColorStop(0, 'rgba(8,145,178,0.2)');
-    glowB.addColorStop(1, 'rgba(8,145,178,0)');
-    g.fillStyle = glowB;
-    g.fillRect(0, 0, 256, 256);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    scene.background = tex;
+    // Pure black backdrop (the earlier navy gradient lives in git history).
+    scene.background = new THREE.Color('#000000');
     return () => {
       scene.background = null;
-      tex.dispose();
     };
   }, [scene]);
   return null;
@@ -587,7 +566,7 @@ export default function Scene3D() {
           onFallback={() => setDpr(1)}
         />
         <BackgroundGradient />
-        <fog attach="fog" args={['#050b1f', 14, 30]} />
+        <fog attach="fog" args={['#000000', 14, 30]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[5, 7, 8]} intensity={1.8} color="#dbeafe" />
         <directionalLight position={[-7, -3, -4]} intensity={1.2} color="#3b82f6" />

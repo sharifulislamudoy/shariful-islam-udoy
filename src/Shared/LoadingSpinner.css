@@ -8,7 +8,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #0b1636 0%, #030712 70%);
+  background: #000;
 }
 .intro-loader__mark {
   position: relative;
@@ -24,10 +24,10 @@
   will-change: transform;
 }
 .intro-loader__chevron--left {
-  animation: intro-from-left 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: intro-from-left 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .intro-loader__chevron--right {
-  animation: intro-from-right 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: intro-from-right 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .intro-loader__slash {
   width: 6px;
@@ -41,7 +41,7 @@
   top: 50%;
   margin: -60vh 0 0 -3px;
   transform: rotate(20deg) scaleY(0);
-  animation: intro-slash 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+  animation: intro-slash 0.8s cubic-bezier(0.65, 0, 0.35, 1) 1.05s both;
   will-change: transform;
 }
 @keyframes intro-from-left {
