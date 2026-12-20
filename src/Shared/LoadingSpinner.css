@@ -33,8 +33,9 @@
   width: 6px;
   height: 120vh;
   border-radius: 999px;
-  background: linear-gradient(180deg, transparent, #3b82f6 25%, #22d3ee 50%, #3b82f6 75%, transparent);
-  box-shadow: 0 0 12px #3b82f6, 0 0 26px rgba(34, 211, 238, 0.6);
+  /* same solid blue and glow as the chevrons */
+  background: #3b82f6;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.85);
   /* out of the layout so it never pushes the chevrons off centre */
   position: absolute;
   left: 50%;
