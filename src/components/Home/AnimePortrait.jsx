@@ -260,6 +260,7 @@ export default function AnimePortrait({ className = '' }) {
         gl.uniform1i(u.uMaps, 1);
         resize();
 
+        let coverY = -1;
         removeTicker = addTicker((time) => {
           if (document.hidden) {
             last = 0;
@@ -271,7 +272,15 @@ export default function AnimePortrait({ className = '' }) {
           // The portrait moves with the page on small screens; re-measure
           // every few frames instead of forcing layout every frame.
           if (++frame % 4 === 0) rect = canvas.getBoundingClientRect();
-          const visible = rect.bottom > 0 && rect.top < window.innerHeight;
+          // On desktop the hero is sticky, so the portrait keeps its place on
+          // screen while the next section covers it: stop drawing once that
+          // section has slid all the way up.
+          if (frame % 60 === 4 || coverY < 0) {
+            const next = document.getElementById('about');
+            coverY = next ? next.getBoundingClientRect().top + window.scrollY : Infinity;
+          }
+          const visible =
+            rect.bottom > 0 && rect.top < window.innerHeight && window.scrollY < coverY;
 
           // Direction from between the eyes to the pointer.
           const fx = rect.left + rect.width * FACE_U;
