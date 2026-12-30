@@ -248,11 +248,37 @@ function ScrollSampler() {
   return null;
 }
 
-function FrameDriver() {
+function FrameDriver({ wrapRef }) {
   // Render from the shared ticker (same frame as Lenis), not R3F's own loop.
   const advance = useThree((s) => s.advance);
-  // rAF time is in milliseconds; R3F's clock expects seconds.
-  useEffect(() => addTicker((time) => advance(time / 1000)), [advance]);
+  useEffect(() => {
+    // The 3D field belongs to the hero: it fades out as the next section
+    // slides over the hero and then stops rendering entirely, so the rest
+    // of the page scrolls with the GPU free.
+    let endY = Infinity;
+    let measuredAt = -1e9;
+    let shown = -1;
+    return addTicker((time) => {
+      if (time - measuredAt > 1000) {
+        measuredAt = time;
+        const next = document.getElementById('about');
+        endY = next ? next.getBoundingClientRect().top + window.scrollY : Infinity;
+      }
+      const vh = window.innerHeight;
+      const start = endY - vh * 0.9;
+      const f = Math.min(1, Math.max(0, (window.scrollY - start) / (endY - start)));
+      const opacity = 1 - f * f * (3 - 2 * f);
+      const el = wrapRef.current;
+      if (el && Math.abs(opacity - shown) > 0.004) {
+        shown = opacity;
+        el.style.opacity = String(opacity * (el.dataset.base ? Number(el.dataset.base) : 1));
+        el.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+      }
+      if (opacity <= 0) return; // off screen: no rendering at all
+      // rAF time is in milliseconds; R3F's clock expects seconds.
+      advance(time / 1000);
+    });
+  }, [advance, wrapRef]);
   return null;
 }
 
@@ -280,6 +306,7 @@ function CameraRig() {
 
 export default function Scene3D() {
   useEffect(() => startPointerTracking(), []);
+  const wrapRef = useRef(null);
 
   const compact = typeof window !== 'undefined' && window.innerWidth < 768;
   const deviceDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
@@ -290,8 +317,10 @@ export default function Scene3D() {
 
   return (
     <div
+      ref={wrapRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0"
+      data-base={compact ? '0.8' : '1'}
       style={compact ? { opacity: 0.8 } : undefined}
     >
       <Canvas
@@ -305,7 +334,7 @@ export default function Scene3D() {
         }}
         camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 0.1, far: 80 }}
       >
-        <FrameDriver />
+        <FrameDriver wrapRef={wrapRef} />
         {/* Drop resolution on weaker GPUs instead of dropping frames. */}
         <PerformanceMonitor
           onDecline={() => setDpr(1)}

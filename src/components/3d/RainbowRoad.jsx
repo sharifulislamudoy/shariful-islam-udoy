@@ -2,13 +2,17 @@ import { useEffect, useRef } from 'react';
 import { addTicker, SECTION_SIDES } from './scrollState';
 
 /*
-  Rainbow road along the path the old emblem used to travel: it runs down
-  each section's outer gutter (left or right, per SECTION_SIDES) and swings
-  across to the other side between sections, so scrolling feels like
-  travelling a winding road.
-  - A fixed, viewport-sized 2D canvas; only the visible stretch is drawn.
-  - The path is rebuilt from section positions about once a second.
-  - Lane markings flow with scroll and a light marks "you are here".
+  A glowing rainbow ribbon along the path the old emblem used to travel: it
+  runs down each section's outer gutter (left or right, per SECTION_SIDES)
+  and swings across to the other side between sections.
+
+  Built to cost nothing while scrolling:
+  - The ribbon is drawn into page-anchored canvas tiles that scroll with the
+    page natively. Each tile is drawn once (ahead of time, when the browser
+    is idle) and only redrawn if the layout changes.
+  - Tiles are drawn at reduced resolution; the ribbon is a soft glow, so
+    the upscale is invisible and fills far fewer pixels.
+  - The only per-frame work is moving one small "you are here" light.
 */
 
 const STEP = 10; // px between samples on straight runs
@@ -81,128 +85,236 @@ function lowerBound(pts, y) {
   return lo;
 }
 
+const SCALE = 0.5; // tile resolution relative to CSS pixels
+
+// Dark, muted ribbon: deep navy -> indigo -> violet -> teal, drifting slowly
+// along its length, with deeper shadow bands. No neon glow.
+const PALETTE = [
+  [218, 55, 16], // deep navy
+  [238, 45, 20], // indigo
+  [262, 38, 19], // dark violet
+  [196, 50, 15], // dark teal
+];
+function toneAt(len) {
+  const f = (len / 900) % PALETTE.length;
+  const i = Math.floor(f);
+  const t = f - i;
+  const e = t * t * (3 - 2 * t);
+  const a = PALETTE[i];
+  const b = PALETTE[(i + 1) % PALETTE.length];
+  const shade = 0.75 + 0.25 * Math.sin(len * 0.0037); // shadow bands
+  return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, (a[2] + (b[2] - a[2]) * e) * shade];
+}
+const hueAt = (len) => toneAt(len)[0];
+
+// ~50px on desktop, narrower on small screens so it stays in the margin.
+const ribbonWidth = (width) => (width >= 1024 ? 50 : width >= 640 ? 36 : 24);
+
+function drawTile(ctx, path, top, tileH, width) {
+  const { pts } = path;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  if (pts.length < 2) return;
+  const W = ribbonWidth(width);
+  const margin = W * 2;
+  const start = Math.max(1, lowerBound(pts, top - margin));
+  const end = Math.min(pts.length - 1, lowerBound(pts, top + tileH + margin));
+  if (start > end) return;
+
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, -top * SCALE);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const y0 = pts[start - 1].y;
+  const span = Math.max(1, pts[end].y - y0);
+  const grad = (lift, alpha) => {
+    const g = ctx.createLinearGradient(0, y0, 0, y0 + span);
+    for (let i = start - 1; i <= end; i += 2) {
+      const p = pts[i];
+      const [h, sat, l] = toneAt(p.len);
+      // the first ~260px fade in
+      const a = alpha * Math.min(1, 0.04 + p.len / 260);
+      g.addColorStop(Math.min(1, Math.max(0, (p.y - y0) / span)), `hsla(${h}, ${sat}%, ${l + lift}%, ${a})`);
+    }
+    return g;
+  };
+
+  ctx.beginPath();
+  ctx.moveTo(pts[start - 1].x, pts[start - 1].y);
+  for (let i = start; i <= end; i++) ctx.lineTo(pts[i].x, pts[i].y);
+
+  const canFilter = 'filter' in ctx;
+  // 1) soft dark edge so it melts into the black background
+  if (canFilter) ctx.filter = `blur(${Math.round(W * 0.25 * SCALE)}px)`;
+  ctx.lineWidth = W * 1.25;
+  ctx.strokeStyle = grad(-4, 0.55);
+  ctx.stroke();
+  if (canFilter) ctx.filter = 'none';
+  // 2) body
+  ctx.lineWidth = W;
+  ctx.strokeStyle = grad(0, 0.85);
+  ctx.stroke();
+  // 3) faint centre sheen for a little depth (not a glow)
+  ctx.lineWidth = W * 0.35;
+  ctx.strokeStyle = grad(7, 0.35);
+  ctx.stroke();
+}
+
 export default function RainbowRoad() {
-  const canvasRef = useRef(null);
+  const layerRef = useRef(null);
+  const lightRef = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!ctx) return undefined;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const layer = layerRef.current;
+    const light = lightRef.current;
+    if (!layer || !light) return undefined;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
+    const cancelIdle = window.cancelIdleCallback || clearTimeout;
 
-    let w = 0;
-    let h = 0;
-    let dpr = 1;
+    let width = 0;
+    let vh = 0;
+    let tileH = 0;
     let path = { pts: [], inset: 32 };
-    let builtAt = -1e9;
+    let signature = '';
+    const tiles = new Map(); // index -> canvas
+    const spare = [];
+    let idleId = 0;
+    let checkedAt = -1e9;
 
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      builtAt = -1e9;
+    const signatureNow = () =>
+      SECTION_SIDES.map(([id]) => {
+        const el = document.getElementById(id);
+        if (!el) return '-';
+        const r = el.getBoundingClientRect();
+        return `${Math.round(r.top + window.scrollY)}:${Math.round(r.height)}`;
+      }).join('|') + `|${width}`;
+
+    const dropTiles = () => {
+      tiles.forEach((c) => {
+        c.style.display = 'none';
+        spare.push(c);
+      });
+      tiles.clear();
     };
-    resize();
-    window.addEventListener('resize', resize);
+
+    const rebuild = () => {
+      width = document.documentElement.clientWidth;
+      vh = window.innerHeight;
+      tileH = Math.round(vh * 1.5);
+      path = buildPath(width, vh);
+      signature = signatureNow();
+      // Measure the page without this layer, so it never props the page open.
+      layer.style.height = '0px';
+      layer.style.height = `${document.documentElement.scrollHeight}px`;
+      dropTiles();
+    };
+
+    const ensureTile = (k) => {
+      if (k < 0 || tiles.has(k)) return;
+      const c = spare.pop() || layer.appendChild(document.createElement('canvas'));
+      c.width = Math.max(1, Math.round(width * SCALE));
+      c.height = Math.max(1, Math.round(tileH * SCALE));
+      c.style.cssText = `position:absolute;left:0;top:${k * tileH}px;width:${width}px;height:${tileH}px;display:block;`;
+      drawTile(c.getContext('2d'), path, k * tileH, tileH, width);
+      tiles.set(k, c);
+    };
+
+    const update = () => {
+      const sy = window.scrollY;
+      const first = Math.floor(sy / tileH);
+      const last = Math.floor((sy + vh) / tileH);
+      for (let k = first; k <= last; k++) ensureTile(k);
+      // Recycle tiles far from the screen.
+      tiles.forEach((c, k) => {
+        if (k < first - 2 || k > last + 2) {
+          c.style.display = 'none';
+          spare.push(c);
+          tiles.delete(k);
+        }
+      });
+      // Draw the neighbours while the browser is idle, before they're needed.
+      cancelIdle(idleId);
+      idleId = idle(() => {
+        ensureTile(last + 1);
+        ensureTile(first - 1);
+      });
+    };
+
+    rebuild();
+    update();
+    const onResize = () => {
+      rebuild();
+      update();
+    };
+    window.addEventListener('resize', onResize);
 
     let lastY = -1;
-    let lastDraw = -1e9;
+    let lightX = -1;
+    let lightYv = -1;
     const remove = addTicker((time) => {
       if (document.hidden) return;
-      // Redraw every frame only while the page moves; when it is still the
-      // slow colour flow only needs ~20 frames a second.
-      const moved = window.scrollY !== lastY;
-      if (!moved && time - lastDraw < 50) return;
-      lastY = window.scrollY;
-      lastDraw = time;
-      if (time - builtAt > 1000) {
-        path = buildPath(w, h);
-        builtAt = time;
+      // Layout can shift as images and lazy content load: check now and then.
+      if (time - checkedAt > 1500) {
+        checkedAt = time;
+        if (signatureNow() !== signature) rebuild();
+        lastY = -1;
       }
-      const { pts, inset } = path;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (pts.length < 2) return;
-
       const sy = window.scrollY;
-      const flowT = reduce ? 0 : time / 1000;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, -sy * dpr);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      if (sy === lastY) return;
+      lastY = sy;
+      update();
 
-      const roadW = Math.max(8, Math.min(26, inset * 0.34));
-      const start = Math.max(1, lowerBound(pts, sy - roadW * 2));
-      const end = Math.min(pts.length - 1, lowerBound(pts, sy + h + roadW * 2));
-      if (start > end) return;
-      const hueAt = (len) => (len * 0.22 - flowT * 30) % 360;
-
-      // The path always runs downward, so a vertical gradient with a stop at
-      // every visible point colours the road by its length. One continuous
-      // stroke per layer: no overlapping caps, no beading.
-      const y0 = pts[start - 1].y;
-      const yN = pts[end].y;
-      const span = Math.max(1, yN - y0);
-      const grad = (light, alpha) => {
-        const g = ctx.createLinearGradient(0, y0, 0, yN);
-        for (let i = start - 1; i <= end; i += 2) {
-          // the first ~240px of road fade in
-          const a = alpha * Math.min(1, 0.05 + pts[i].len / 240);
-          g.addColorStop(Math.min(1, Math.max(0, (pts[i].y - y0) / span)), `hsla(${hueAt(pts[i].len)}, 95%, ${light}%, ${a})`);
-        }
-        return g;
-      };
-      ctx.beginPath();
-      ctx.moveTo(pts[start - 1].x, pts[start - 1].y);
-      for (let i = start; i <= end; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.lineWidth = roadW * 2.3; // soft glow
-      ctx.strokeStyle = grad(55, 0.1);
-      ctx.stroke();
-      ctx.lineWidth = roadW; // road surface
-      ctx.strokeStyle = grad(52, 0.32);
-      ctx.stroke();
-
-      // 3) bright dashed lane line that flows as you scroll.
-      ctx.setLineDash([22, 24]);
-      ctx.lineDashOffset = -(sy * 0.9 + flowT * 30) + pts[start - 1].len;
-      ctx.lineWidth = Math.max(1.5, roadW * 0.12);
-      ctx.strokeStyle = grad(78, 0.9);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 4) "you are here": a light on the road at the middle of the screen.
-      const my = sy + h * 0.5;
+      // "You are here": a light on the ribbon at the middle of the screen.
+      const { pts } = path;
+      const my = sy + vh * 0.5;
       const j = lowerBound(pts, my);
       if (j > 0 && j < pts.length) {
         const a = pts[j - 1];
         const b = pts[j];
         const t = (my - a.y) / Math.max(0.001, b.y - a.y);
         const x = a.x + (b.x - a.x) * t;
-        const hue = hueAt(a.len + (b.len - a.len) * t);
-        const r = roadW * 2.4;
-        const g = ctx.createRadialGradient(x, my, 0, x, my, r);
-        g.addColorStop(0, 'rgba(255,255,255,0.95)');
-        g.addColorStop(0.25, `hsla(${hue}, 100%, 70%, 0.75)`);
-        g.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, my, r, 0, Math.PI * 2);
-        ctx.fill();
+        if (Math.abs(x - lightX) > 0.5 || lightYv !== 1) {
+          lightX = x;
+          lightYv = 1;
+          const hue = Math.round(hueAt(a.len + (b.len - a.len) * t));
+          light.style.opacity = '1';
+          light.style.transform = `translate3d(${x.toFixed(1)}px, ${(vh * 0.5).toFixed(1)}px, 0)`;
+          light.style.setProperty('--hue', hue);
+        }
+      } else if (lightYv !== 0) {
+        lightYv = 0;
+        light.style.opacity = '0';
       }
     });
 
     return () => {
       remove();
-      window.removeEventListener('resize', resize);
+      cancelIdle(idleId);
+      window.removeEventListener('resize', onResize);
+      layer.replaceChildren();
     };
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] h-full w-full"
-    />
+    <>
+      <div
+        ref={layerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[5] overflow-hidden"
+      />
+      <div
+        ref={lightRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[5] h-0 w-0 opacity-0 transition-opacity duration-300"
+      >
+        <div
+          className="absolute -left-10 -top-10 h-20 w-20 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, hsla(var(--hue, 220), 60%, 62%, 0.55) 0%, hsla(var(--hue, 220), 55%, 40%, 0.25) 30%, hsla(var(--hue, 220), 50%, 30%, 0) 68%)',
+          }}
+        />
+      </div>
+    </>
   );
 }
