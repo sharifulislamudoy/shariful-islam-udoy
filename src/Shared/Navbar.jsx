@@ -14,7 +14,7 @@ const VisitorCount = () => {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       title={`${count.toLocaleString()} total visits`}
-      className="flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-300 tabular-nums"
+      className="flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 sm:px-2.5 py-1 text-xs font-semibold text-cyan-300 tabular-nums"
     >
       <Eye size={14} />
       {count.toLocaleString()}
@@ -133,11 +133,11 @@ const Navbar = () => {
           {/* Logo - Left Side */}
           <motion.div
             whileHover={{ scale: 1.05 }}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex min-w-0 items-center gap-2 sm:gap-3 cursor-pointer group"
             onClick={() => scrollToSection('#home')}
           >
             <div className="relative">
-              <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
                 <Code2 className="text-white" size={24} />
               </div>
               <motion.div
@@ -148,16 +148,16 @@ const Navbar = () => {
               />
             </div>
             <div className="flex flex-col">
-              <span className="text-white font-bold text-lg leading-none">
+              <span className="text-white font-bold text-base sm:text-lg leading-none">
                 Shariful
               </span>
-              <span className="text-cyan-400 text-sm font-medium">
+              <span className="text-cyan-400 text-xs sm:text-sm font-medium whitespace-nowrap">
                 Full Stack Developer
               </span>
             </div>
           </motion.div>
 
-          <div className="flex items-center gap-3 md:gap-5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-5">
           {/* Desktop Navigation - Right Side */}
           <div className="hidden lg:flex items-center gap-1 xl:gap-4">
             {navItems.map((item, index) => (

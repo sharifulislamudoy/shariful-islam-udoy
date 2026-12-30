@@ -10,8 +10,8 @@ import Achievements from '../components/Home/Achievments';
 import ContactLocationSection from '../components/Home/ContactLocationSection';
 import SkillSection from '../components/Home/Skills';
 import Projects from '../components/Projects/Projects';
-import AnimeCompanion from '../components/Home/AnimeCompanion';
 import SmoothScroll from '../components/3d/SmoothScroll';
+import RainbowRoad from '../components/3d/RainbowRoad';
 import { scrollToTarget } from '../components/3d/scrollState';
 import { recordVisit } from '../Shared/visitCounter';
 
@@ -59,6 +59,7 @@ const Home = () => {
           <React.Fragment key="home-content">
 
             <Hero />
+            <RainbowRoad />
 
             <div className="relative z-10">
               <AboutMe />
@@ -71,7 +72,6 @@ const Home = () => {
             </div>
 
             <MessageButton />
-            <AnimeCompanion />
           </React.Fragment>
         )}
       </AnimatePresence>
