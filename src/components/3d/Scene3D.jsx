@@ -283,7 +283,9 @@ export default function Scene3D() {
 
   const compact = typeof window !== 'undefined' && window.innerWidth < 768;
   const deviceDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const maxDpr = Math.min(deviceDpr, compact ? 1.25 : 1.5);
+  // The logos sit behind fog and content, so full retina resolution buys
+  // little and costs most of the GPU time; 1.25 keeps them crisp enough.
+  const maxDpr = Math.min(deviceDpr, compact ? 1 : 1.25);
   const [dpr, setDpr] = useState(maxDpr);
 
   return (

@@ -242,7 +242,7 @@ const Achievements = () => {
               {desktopCards.map(({ achievement, animation }) => (
                 <motion.div
                   key={achievement.title}
-                  style={animation}
+                  style={{ ...animation, willChange: 'transform, opacity' }}
                   className="h-full"
                 >
                   <AchievementCard achievement={achievement} />

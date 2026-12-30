@@ -290,7 +290,7 @@ const Experience = () => {
               {experiences.map((experience, index) => (
                 <motion.div
                   key={experience.id}
-                  style={cardAnimations[index]}
+                  style={{ ...cardAnimations[index], willChange: 'transform, opacity' }}
                   className="h-full"
                 >
                   <ExperienceCard experience={experience} />

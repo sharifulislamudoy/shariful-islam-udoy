@@ -10,6 +10,16 @@ import {
     Sparkles,
 } from "lucide-react";
 
+// Soft corner glow colour per card (a gradient, not a blur filter).
+const GLOW = {
+    'from-blue-500': 'rgba(59,130,246,0.2)',
+    'from-green-500': 'rgba(34,197,94,0.18)',
+    'from-indigo-500': 'rgba(99,102,241,0.2)',
+    'from-orange-500': 'rgba(249,115,22,0.18)',
+    'from-teal-500': 'rgba(20,184,166,0.18)',
+    'from-pink-500': 'rgba(236,72,153,0.18)',
+};
+
 const Skills = () => {
     const [ref, inView] = useInView({
         threshold: 0.08,
@@ -165,100 +175,36 @@ const Skills = () => {
                 BACKGROUND GLOW 1
             ======================================== */}
 
-            <Motion.div
+            <div
                 aria-hidden="true"
-                animate={
-                    reduceMotion
-                        ? {}
-                        : {
-                              x: [0, 50, -20, 0],
-                              y: [0, 30, -20, 0],
-                              scale: [1, 1.15, 0.95, 1],
-                          }
-                }
-                transition={{
-                    duration: 12,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                }}
-                className="
-                    pointer-events-none
-                    absolute
-                    -top-40
-                    left-1/4
-                    h-96
-                    w-96
-                    rounded-full
-                    bg-blue-500/10
-                    blur-3xl
-                "
+                // Static soft glow: a radial gradient instead of an animated
+                // blur filter, which repainted every frame.
+                className="pointer-events-none absolute -top-56 left-[15%] h-[36rem] w-[36rem] rounded-full"
+                style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.13) 0%, transparent 65%)' }}
             />
 
             {/* ========================================
                 BACKGROUND GLOW 2
             ======================================== */}
 
-            <Motion.div
+            <div
                 aria-hidden="true"
-                animate={
-                    reduceMotion
-                        ? {}
-                        : {
-                              x: [0, -40, 30, 0],
-                              y: [0, -30, 20, 0],
-                              scale: [1, 0.9, 1.15, 1],
-                          }
-                }
-                transition={{
-                    duration: 15,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                }}
-                className="
-                    pointer-events-none
-                    absolute
-                    -bottom-40
-                    right-0
-                    h-96
-                    w-96
-                    rounded-full
-                    bg-cyan-500/10
-                    blur-3xl
-                "
+                // Static soft glow: a radial gradient instead of an animated
+                // blur filter, which repainted every frame.
+                className="pointer-events-none absolute -bottom-56 -right-20 h-[36rem] w-[36rem] rounded-full"
+                style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.12) 0%, transparent 65%)' }}
             />
 
             {/* ========================================
                 CENTER GLOW
             ======================================== */}
 
-            <Motion.div
+            <div
                 aria-hidden="true"
-                animate={
-                    reduceMotion
-                        ? {}
-                        : {
-                              opacity: [0.15, 0.4, 0.15],
-                              scale: [1, 1.25, 1],
-                          }
-                }
-                transition={{
-                    duration: 6,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                }}
-                className="
-                    pointer-events-none
-                    absolute
-                    top-1/2
-                    left-1/2
-                    -translate-x-1/2
-                    -translate-y-1/2
-                    h-72
-                    w-72
-                    rounded-full
-                    bg-purple-500/5
-                    blur-3xl
-                "
+                // Static soft glow: a radial gradient instead of an animated
+                // blur filter, which repainted every frame.
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[30rem] w-[30rem] rounded-full"
+                style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.07) 0%, transparent 65%)' }}
             />
 
             <div className="relative z-10 site-container">
@@ -459,51 +405,15 @@ const Skills = () => {
                                         once: true,
                                         amount: 0.2,
                                     }}
+                                    // One smooth expo-out tween for the whole flip: springs on four
+                                    // properties made the cards wobble and stutter on slower GPUs.
                                     transition={{
-                                        rotateY: {
-                                            type: "spring",
-                                            stiffness: 75,
-                                            damping: 14,
-                                            mass: 0.9,
-                                            delay: reduceMotion
-                                                ? 0
-                                                : index * 0.09,
-                                        },
-
-                                        rotateX: {
-                                            type: "spring",
-                                            stiffness: 90,
-                                            damping: 16,
-                                            delay: reduceMotion
-                                                ? 0
-                                                : index * 0.09,
-                                        },
-
-                                        scale: {
-                                            type: "spring",
-                                            stiffness: 100,
-                                            damping: 18,
-                                            delay: reduceMotion
-                                                ? 0
-                                                : index * 0.09,
-                                        },
-
-                                        y: {
-                                            type: "spring",
-                                            stiffness: 100,
-                                            damping: 18,
-                                            delay: reduceMotion
-                                                ? 0
-                                                : index * 0.09,
-                                        },
-
+                                        duration: reduceMotion ? 0 : 1.05,
+                                        ease: [0.16, 1, 0.3, 1],
+                                        delay: reduceMotion ? 0 : index * 0.08,
                                         opacity: {
-                                            duration: reduceMotion
-                                                ? 0
-                                                : 0.45,
-                                            delay: reduceMotion
-                                                ? 0
-                                                : index * 0.09,
+                                            duration: reduceMotion ? 0 : 0.45,
+                                            delay: reduceMotion ? 0 : index * 0.08,
                                         },
                                     }}
                                     whileHover={
@@ -571,41 +481,10 @@ const Skills = () => {
 
                                         {/* Background Corner Glow */}
 
-                                        <Motion.div
+                                        <div
                                             aria-hidden="true"
-                                            animate={
-                                                reduceMotion
-                                                    ? {}
-                                                    : {
-                                                          scale: [
-                                                              1,
-                                                              1.2,
-                                                              1,
-                                                          ],
-                                                          opacity: [
-                                                              0.08,
-                                                              0.16,
-                                                              0.08,
-                                                          ],
-                                                      }
-                                            }
-                                            transition={{
-                                                duration: 5,
-                                                repeat: Infinity,
-                                                ease: "easeInOut",
-                                            }}
-                                            className={`
-                                                pointer-events-none
-                                                absolute
-                                                -top-20
-                                                -right-20
-                                                h-48
-                                                w-48
-                                                rounded-full
-                                                bg-gradient-to-br
-                                                ${category.color}
-                                                blur-3xl
-                                            `}
+                                            className="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full"
+                                            style={{ background: `radial-gradient(circle, ${GLOW[category.color.split(' ')[0]] || 'rgba(59,130,246,0.2)'} 0%, transparent 65%)` }}
                                         />
 
                                         {/* ========================================

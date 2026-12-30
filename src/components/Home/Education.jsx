@@ -229,7 +229,7 @@ const Education = () => {
               {educationData.map((edu, index) => (
                 <motion.div
                   key={edu.degree}
-                  style={cardAnimations[index]}
+                  style={{ ...cardAnimations[index], willChange: 'transform, opacity' }}
                   className="h-full"
                 >
                   <EducationCard edu={edu} />
