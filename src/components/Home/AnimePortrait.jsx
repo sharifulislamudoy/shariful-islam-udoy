@@ -224,7 +224,7 @@ export default function AnimePortrait({ className = '' }) {
     let rect = canvas.getBoundingClientRect();
     const resize = () => {
       rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(rect.width * dpr));
       const h = Math.max(1, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {

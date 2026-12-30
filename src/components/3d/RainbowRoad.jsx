@@ -97,7 +97,7 @@ export default function RainbowRoad() {
     let builtAt = -1e9;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
@@ -107,8 +107,16 @@ export default function RainbowRoad() {
     resize();
     window.addEventListener('resize', resize);
 
+    let lastY = -1;
+    let lastDraw = -1e9;
     const remove = addTicker((time) => {
       if (document.hidden) return;
+      // Redraw every frame only while the page moves; when it is still the
+      // slow colour flow only needs ~20 frames a second.
+      const moved = window.scrollY !== lastY;
+      if (!moved && time - lastDraw < 50) return;
+      lastY = window.scrollY;
+      lastDraw = time;
       if (time - builtAt > 1000) {
         path = buildPath(w, h);
         builtAt = time;
