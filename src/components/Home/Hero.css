@@ -1,5 +1,8 @@
 .hero-stack { overflow-x: clip; position: sticky; top: var(--hero-sticky-top, 0px); z-index: 0; width: 100%; color: #f9fafb; }
-.hero-stack__inner { box-sizing: border-box; width: 100%; max-width: calc(var(--site-max) + 2 * var(--site-gutter)); min-height: 100vh; min-height: 100svh; margin: auto; padding: 110px var(--site-gutter) 55px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 80px); }
+.hero-stack__inner { box-sizing: border-box; width: 100%; max-width: calc(var(--site-max) + 2 * var(--site-gutter)); min-height: 100vh; min-height: 100svh; margin: auto; padding: 110px var(--site-gutter) 55px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(200px, 24vw, 380px) minmax(0, 1fr); align-items: center; gap: clamp(24px, 3vw, 48px); }
+/* Middle column stays empty: the portrait stands there, behind the content. */
+.hero-stack__copy { position: relative; z-index: 1; grid-column: 1; }
+.hero-stack__inner > .hero-chat { grid-column: 3; }
 .hero-stack__copy { min-width: 0; }
 .hero-stack__name { font-size: clamp(30px, 4vw, 55px); line-height: 1.15; font-weight: 800; margin: 0 0 16px; }
 .hero-stack__role { min-height: 58px; font: 500 clamp(19px, 2.5vw, 32px)/1.35 monospace; color: #60a5fa; margin: 0 0 14px; }
@@ -56,7 +59,10 @@
   50% { opacity: 0; }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
+  /* Small screens: the hero is taller than the screen, so let it scroll
+     normally instead of sticking under the next section. */
+  .hero-stack { position: relative; top: auto; }
     .hero-stack__inner { min-height: 0; padding-top: 94px; padding-bottom: 28px; display: flex; flex-direction: column; align-items: stretch; gap: 25px; }
   .hero-stack__name { font-size: clamp(28px, 8vw, 40px); }
   .hero-stack__role { min-height: 38px; font-size: 19px; margin-bottom: 8px; }

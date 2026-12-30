@@ -4,7 +4,7 @@ import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { TECH_ICONS } from './techIcons';
-import { scrollState, SECTION_SIDES, addTicker } from './scrollState';
+import { scrollState, addTicker } from './scrollState';
 import { pointerState, startPointerTracking, tickPointer } from './pointerState';
 
 const FOV = 40;
@@ -13,7 +13,6 @@ const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 /** Half of the visible height (world units) at depth z. */
 const halfHeightAt = (z) => (CAM_Z - z) * TAN;
 
-const tmpVec = new THREE.Vector3();
 const reduceMotion =
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,20 +58,6 @@ function buildIconGeometry(icon) {
   return geometry;
 }
 
-function makeGlowTexture(inner = 'rgba(120,220,255,1)', outer = 'rgba(37,99,235,0)') {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, inner);
-  grad.addColorStop(0.25, 'rgba(56,189,248,0.45)');
-  grad.addColorStop(1, outer);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 /* ------------------------------------------------------------------ */
 /* Floating tech logos                                                 */
@@ -191,245 +176,6 @@ function TechField({ compact }) {
 
 /* ------------------------------------------------------------------ */
 /* Hero emblem – an iridescent crystal core with orbiting rings          */
-/* ------------------------------------------------------------------ */
-
-const RING_COLORS = ['#22d3ee', '#3b82f6', '#818cf8'];
-
-function OrbitRing({ radius, tilt, color, speed, offset }) {
-  const sat = useRef();
-  useFrame((state) => {
-    const a = state.clock.elapsedTime * speed + offset;
-    sat.current?.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
-  });
-  return (
-    <group rotation={tilt}>
-      <mesh>
-        <torusGeometry args={[radius, 0.014, 6, 120]} />
-        <meshBasicMaterial color={color} transparent opacity={0.85} toneMapped={false} />
-      </mesh>
-      <mesh ref={sat}>
-        <sphereGeometry args={[0.075, 10, 10]} />
-        <meshBasicMaterial color={color} toneMapped={false} />
-      </mesh>
-    </group>
-  );
-}
-
-function Dust({ count = 420 }) {
-  const ref = useRef();
-  const geometry = useMemo(() => {
-    const rand = mulberry32(3);
-    const pos = new Float32Array(count * 3);
-    const col = new Float32Array(count * 3);
-    const c = new THREE.Color();
-    for (let i = 0; i < count; i++) {
-      const a = rand() * Math.PI * 2;
-      const r = 2.0 + Math.pow(rand(), 1.6) * 1.6;
-      pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = (rand() - 0.5) * 0.25;
-      pos[i * 3 + 2] = Math.sin(a) * r;
-      c.set(rand() > 0.5 ? '#67e8f9' : '#60a5fa');
-      col.set([c.r, c.g, c.b], i * 3);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    return g;
-  }, [count]);
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.08 * motionScale;
-  });
-  return (
-    <points ref={ref} geometry={geometry} rotation={[0.42, 0, 0.18]}>
-      <pointsMaterial
-        size={0.035}
-        vertexColors
-        transparent
-        opacity={0.9}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        toneMapped={false}
-      />
-    </points>
-  );
-}
-
-function HeroEmblem({ compact }) {
-  const root = useRef();
-  const body = useRef();
-  const crystal = useRef();
-  const shell = useRef();
-  const rings = useRef();
-  const halo = useRef();
-  const motionRef = useRef({ x: 3, y: 0, z: -3, s: 0, excite: 0, sections: [], lastLookup: -1 });
-  const core = useRef();
-  const glow = useMemo(() => makeGlowTexture(), []);
-  const crystalGeo = useMemo(() => new THREE.IcosahedronGeometry(1.05, 0), []);
-  const crystalEdges = useMemo(() => new THREE.EdgesGeometry(crystalGeo), [crystalGeo]);
-  useEffect(
-    () => () => {
-      glow.dispose();
-      crystalGeo.dispose();
-      crystalEdges.dispose();
-    },
-    [glow, crystalGeo, crystalEdges]
-  );
-
-  useFrame((state, dt) => {
-    const mv = motionRef.current;
-    const t = state.clock.elapsedTime;
-    const { width, height } = state.size;
-    const aspect = width / height;
-    dt = Math.min(dt, 0.05);
-
-    // Measure section positions only about once a second (no per-frame
-    // layout reads); in between, compare against the scroll position.
-    if (t - mv.lastLookup > 1) {
-      const sy = window.scrollY;
-      mv.sections = SECTION_SIDES.map(([id, side]) => {
-        const el = document.getElementById(id);
-        if (!el) return null;
-        const r = el.getBoundingClientRect();
-        return { id, side, top: r.top + sy, bottom: r.bottom + sy };
-      }).filter(Boolean);
-      mv.lastLookup = t;
-    }
-    let side = 1;
-    let active = 'home';
-    const probe = scrollState.y + height * 0.45;
-    // Walk backwards: the hero is sticky, so it "contains" the probe forever.
-    for (let i = mv.sections.length - 1; i >= 0; i--) {
-      const sec = mv.sections[i];
-      if (sec.top <= probe && sec.bottom > probe) {
-        side = sec.side;
-        active = sec.id;
-        break;
-      }
-    }
-
-    let tz, tx, ty, ts;
-    if (active === 'home') {
-      tz = compact ? -2 : -3.2;
-      const hh = halfHeightAt(tz);
-      const hw = hh * aspect;
-      // Mobile: keep the left edge so it never covers the character above the chat.
-      tx = compact ? -hw * 0.8 : hw * 0.5;
-      ty = compact ? -hh * 0.05 : 0.1;
-      ts = compact ? 0.42 : 1.0;
-    } else {
-      tz = compact ? -2.5 : -1.5;
-      const hh = halfHeightAt(tz);
-      const hw = hh * aspect;
-      tx = side * hw * (compact ? 0.78 : 0.8);
-      ty = compact ? hh * 0.45 : 0.2;
-      ts = compact ? 0.36 : 0.66;
-    }
-
-    mv.x = THREE.MathUtils.damp(mv.x, tx, 2.4, dt);
-    mv.y = THREE.MathUtils.damp(mv.y, ty, 2.4, dt);
-    mv.z = THREE.MathUtils.damp(mv.z, tz, 2.4, dt);
-    mv.s = THREE.MathUtils.damp(mv.s, ts, 2.2, dt);
-    // Bank gently into the glide, based on the remaining distance (smooth,
-    // frame-rate independent — no noisy per-frame velocity).
-    const g = root.current;
-    g.position.set(mv.x, mv.y + Math.sin(t * 0.6) * 0.1 * motionScale, mv.z);
-    g.scale.setScalar(mv.s);
-    g.rotation.z = THREE.MathUtils.damp(g.rotation.z, THREE.MathUtils.clamp((mv.x - tx) * 0.06, -0.35, 0.35), 3, dt);
-
-    // Where is the pointer relative to the emblem on screen?
-    tmpVec.copy(g.position).project(state.camera);
-    const ex = (tmpVec.x * 0.5 + 0.5) * width;
-    const ey = (0.5 - tmpVec.y * 0.5) * height;
-    const reach = Math.max(260, width * 0.28);
-    const lx = THREE.MathUtils.clamp((pointerState.sx - ex) / reach, -1, 1);
-    const ly = THREE.MathUtils.clamp((pointerState.sy - ey) / reach, -1, 1);
-    const dist = Math.hypot(pointerState.sx - ex, pointerState.sy - ey);
-    const near = 1 - THREE.MathUtils.smoothstep(dist, reach * 0.35, reach * 1.6);
-    mv.excite = THREE.MathUtils.damp(mv.excite, near, 3, dt);
-    const ex2 = mv.excite;
-
-    const spin = (motionScale || 0) * (1 + ex2 * 2.2);
-    crystal.current.rotation.y += dt * 0.3 * spin;
-    crystal.current.rotation.x = Math.sin(t * 0.3) * 0.2 * spin;
-    shell.current.rotation.y -= dt * 0.15 * spin;
-    shell.current.rotation.z += dt * 0.05 * spin;
-    rings.current.rotation.y += dt * 0.2 * spin;
-    // The whole emblem turns to look at the pointer.
-    body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, ly * 0.55, 4, dt);
-    body.current.rotation.y = THREE.MathUtils.damp(body.current.rotation.y, lx * 0.75, 4, dt);
-    core.current.rotation.y -= dt * 0.6 * spin;
-    core.current.rotation.x += dt * 0.35 * spin;
-    core.current.scale.setScalar(1 + Math.sin(t * 1.2) * 0.05 * motionScale + ex2 * 0.35);
-    halo.current.material.opacity = 0.7 + Math.sin(t * 0.9) * 0.08 * motionScale + ex2 * 0.3;
-  });
-
-  return (
-    <group ref={root}>
-      <sprite ref={halo} scale={[5.6, 5.6, 1]} position={[0, 0, -1.2]}>
-        <spriteMaterial
-          map={glow}
-          transparent
-          opacity={0.6}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          toneMapped={false}
-        />
-      </sprite>
-      <group ref={body}>
-        <group ref={crystal}>
-          <mesh geometry={crystalGeo} renderOrder={2}>
-            <meshPhysicalMaterial
-              color="#2563eb"
-              metalness={0.6}
-              roughness={0.12}
-              clearcoat={1}
-              clearcoatRoughness={0.05}
-              iridescence={1}
-              iridescenceIOR={1.6}
-              iridescenceThicknessRange={[200, 700]}
-              emissive="#1d4ed8"
-              emissiveIntensity={0.25}
-              transparent
-              opacity={0.38}
-              depthWrite={false}
-              envMapIntensity={1.8}
-              flatShading
-            />
-          </mesh>
-          <lineSegments geometry={crystalEdges} renderOrder={3}>
-            <lineBasicMaterial color="#7dd3fc" transparent opacity={0.9} toneMapped={false} />
-          </lineSegments>
-          <mesh ref={core} renderOrder={1}>
-            <octahedronGeometry args={[0.4, 0]} />
-            <meshBasicMaterial color="#cffafe" toneMapped={false} />
-          </mesh>
-          <sprite scale={[2.6, 2.6, 1]} renderOrder={4}>
-            <spriteMaterial
-              map={glow}
-              transparent
-              opacity={0.85}
-              depthWrite={false}
-              depthTest={false}
-              blending={THREE.AdditiveBlending}
-              toneMapped={false}
-            />
-          </sprite>
-        </group>
-        <mesh ref={shell}>
-          <icosahedronGeometry args={[1.55, 1]} />
-          <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.22} toneMapped={false} />
-        </mesh>
-        <group ref={rings}>
-          <OrbitRing radius={2.05} tilt={[Math.PI / 2.2, 0, 0]} color={RING_COLORS[0]} speed={0.5} offset={0} />
-          <OrbitRing radius={2.3} tilt={[Math.PI / 2, Math.PI / 3, 0]} color={RING_COLORS[1]} speed={-0.4} offset={2} />
-          <OrbitRing radius={2.55} tilt={[Math.PI / 2, -Math.PI / 3, 0]} color={RING_COLORS[2]} speed={0.3} offset={4} />
-        </group>
-        <Dust count={compact ? 160 : 300} />
-      </group>
-    </group>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Background star field                                               */
 /* ------------------------------------------------------------------ */
@@ -582,7 +328,6 @@ export default function Scene3D() {
         <CameraRig />
         <StarField count={compact ? 260 : 520} />
         <TechField compact={compact} />
-        <HeroEmblem compact={compact} />
       </Canvas>
     </div>
   );

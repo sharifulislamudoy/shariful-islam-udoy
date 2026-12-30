@@ -1,0 +1,46 @@
+/* Portrait artwork is 896 × 1200. */
+.anime-portrait {
+  position: relative;
+  aspect-ratio: 896 / 1200;
+  pointer-events: none;
+  animation: portrait-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+.anime-portrait__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.anime-portrait__glow {
+  position: absolute;
+  inset: 8% 4% 18% 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(34, 211, 238, 0.16), rgba(37, 99, 235, 0.08) 55%, transparent 100%);
+}
+
+/* Desktop: large, centred, standing on the bottom of the hero. The hero is
+   sticky, so the next sections scroll up over him. */
+.anime-portrait--hero {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 0;
+  height: min(86vh, 860px);
+  transform: translateX(-50%);
+}
+
+/* Small screens: in the flow between the intro and the chat. */
+.anime-portrait--inline {
+  width: min(78vw, 380px);
+  margin: -8px auto -28px;
+}
+
+@keyframes portrait-in {
+  from { opacity: 0; transform: var(--portrait-from, translateY(24px)); }
+  to { opacity: 1; }
+}
+.anime-portrait--hero { --portrait-from: translate(-50%, 24px); }
+@media (prefers-reduced-motion: reduce) {
+  .anime-portrait { animation: none; }
+}

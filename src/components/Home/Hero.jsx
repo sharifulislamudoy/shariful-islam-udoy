@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AnimePortrait from './AnimePortrait';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Bot,
@@ -46,6 +47,19 @@ function LinkedText({ text }) {
     );
 }
 
+// Desktop layout (portrait centred behind the hero) from 1024px up.
+const WIDE_QUERY = '(min-width: 1024px)';
+function useIsWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE_QUERY);
+    const onChange = () => setWide(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return wide;
+}
+
 export default function Hero() {
   const heroRef = useRef(null);
   const messagesRef = useRef(null);
@@ -55,11 +69,14 @@ export default function Hero() {
   const lastProjectRef = useRef(null);
 
   // As the next section slides over the sticky hero, gently push it back.
+  const isWide = useIsWide();
   const { scrollY } = useScroll();
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   const heroOpacity = useTransform(scrollY, [0, vh * 0.75], [1, 0]);
   const heroScale = useTransform(scrollY, [0, vh], [1, 0.92]);
   const heroY = useTransform(scrollY, [0, vh], [0, -60]);
+  // The portrait stays put while the next sections slide over it, dissolving as they do.
+  const portraitOpacity = useTransform(scrollY, [vh * 0.12, vh * 0.65], [1, 0]);
 
   const [roleIndex, setRoleIndex] = useState(0);
   const [roleText, setRoleText] = useState('');
@@ -265,9 +282,17 @@ export default function Hero() {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6 }}
     >
+      {isWide && (
+        <motion.div style={{ opacity: portraitOpacity }}>
+          <AnimePortrait className="anime-portrait--hero" />
+        </motion.div>
+      )}
+
       <motion.div
         className="hero-stack__inner"
-        style={{ opacity: heroOpacity, scale: heroScale, y: heroY, willChange: 'transform, opacity' }}
+        // Desktop only: on small screens the hero is taller than the screen
+        // (portrait + chat), so fading it would dim the chat before you reach it.
+        style={isWide ? { opacity: heroOpacity, scale: heroScale, y: heroY, willChange: 'transform, opacity' } : undefined}
       >
         <motion.div
           className="hero-stack__copy"
@@ -307,6 +332,8 @@ export default function Hero() {
             ))}
           </div>
         </motion.div>
+
+        {!isWide && <AnimePortrait className="anime-portrait--inline" />}
 
         <motion.div
           className="hero-chat"
