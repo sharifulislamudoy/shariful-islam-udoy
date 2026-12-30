@@ -110,7 +110,7 @@ const AboutMe = () => {
                     >
                         <div className="relative">
                             {/* Main Image Container (no border, replaced by SVG stroke) */}
-                            <div className="relative z-10 w-80 h-80 rounded-full overflow-hidden shadow-2xl">
+                            <div className="relative z-10 w-64 h-64 sm:w-80 sm:h-80 rounded-full overflow-hidden shadow-2xl">
                                 {/* Image (initially hidden, fades in after circle starts drawing) */}
                                 <motion.img
                                     src="/udoy-image.jpg"

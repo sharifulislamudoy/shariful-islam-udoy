@@ -18,6 +18,12 @@
 .hero-chat__lights i:nth-child(2) { background: #eab308; }
 .hero-chat__lights i:nth-child(3) { background: #22c55e; }
 .hero-chat__online { margin-left: auto; color: #9ca3af; font-size: 11px; }
+/* Keep the header on one line when the chat column is narrow. */
+.hero-chat__header strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hero-chat__online { white-space: nowrap; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero-chat__online { display: none; }
+}
 .hero-chat__messages { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: auto; padding: 16px; display: flex; flex-direction: column; gap: 15px; scrollbar-color: #4b5563 #111827; }
 .hero-chat__row { display: flex; gap: 10px; align-items: flex-start; }
 .hero-chat__row--user { flex-direction: row-reverse; }
