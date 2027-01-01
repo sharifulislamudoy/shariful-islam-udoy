@@ -14,7 +14,7 @@ const VisitorCount = () => {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       title={`${count.toLocaleString()} total visits`}
-      className="flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 sm:px-2.5 py-1 text-xs font-semibold text-cyan-300 tabular-nums"
+      className="flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2 sm:px-2 py-1 text-xs font-semibold text-cyan-300 tabular-nums"
     >
       <Eye size={14} />
       {count.toLocaleString()}
@@ -133,7 +133,7 @@ const Navbar = () => {
           {/* Logo - Left Side */}
           <motion.div
             whileHover={{ scale: 1.05 }}
-            className="flex min-w-0 items-center gap-2 sm:gap-3 cursor-pointer group"
+            className="flex min-w-0 items-center gap-2 sm:gap-4 cursor-pointer group"
             onClick={() => scrollToSection('#home')}
           >
             <div className="relative">
@@ -157,7 +157,7 @@ const Navbar = () => {
             </div>
           </motion.div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3 md:gap-5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4 md:gap-6">
           {/* Desktop Navigation - Right Side */}
           <div className="hidden lg:flex items-center gap-1 xl:gap-4">
             {navItems.map((item, index) => (
@@ -169,7 +169,7 @@ const Navbar = () => {
               >
                 <button
                   onClick={() => scrollToSection(item.href)}
-                  className={`relative px-2 xl:px-3 py-2 text-sm font-medium transition-all duration-300 group ${
+                  className={`relative px-2 xl:px-4 py-2 text-sm font-medium transition-all duration-300 group ${
                     activeSection === item.href.substring(1)
                       ? 'text-cyan-400'
                       : 'text-gray-300 hover:text-white'
@@ -231,7 +231,7 @@ const Navbar = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.1 }}
                 onClick={() => scrollToSection(item.href)}
-                className={`block w-full text-left px-6 py-3 text-base font-medium transition-all duration-200 ${
+                className={`block w-full text-left px-6 py-4 text-base font-medium transition-all duration-200 ${
                   activeSection === item.href.substring(1)
                     ? 'text-cyan-400 bg-gray-700/50 border-r-2 border-cyan-400'
                     : 'text-gray-300 hover:text-white hover:bg-gray-700/30'
@@ -248,7 +248,7 @@ const Navbar = () => {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: navItems.length * 0.1 }}
                 onClick={handleAdminClick}
-                className="flex items-center gap-3 w-full text-left px-6 py-3 text-base font-medium text-purple-300 bg-purple-500/20 border-r-2 border-purple-400 hover:bg-purple-500/30 transition-all"
+                className="flex items-center gap-4 w-full text-left px-6 py-4 text-base font-medium text-purple-300 bg-purple-500/20 border-r-2 border-purple-400 hover:bg-purple-500/30 transition-all"
               >
                 <Shield size={18} />
                 Admin Dashboard

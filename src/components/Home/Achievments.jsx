@@ -44,7 +44,7 @@ const getDrivePreviewLink = (driveLink) => {
 
 const AchievementHeader = () => (
   <div className="text-center">
-    <h2 className="mb-3 text-4xl font-bold md:text-5xl">
+    <h2 className="mb-4 text-4xl font-bold md:text-5xl">
       <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
         Achievements
       </span>
@@ -60,7 +60,7 @@ const AchievementHeader = () => (
 );
 
 const AchievementCard = ({ achievement }) => (
-  <div className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 transition-colors duration-300 hover:border-yellow-500/40 xl:p-6">
+  <div className="group relative flex h-full flex-col overflow-hidden glass rounded-2xl p-6 transition-colors duration-300 hover:border-yellow-500/40 xl:p-6">
     <div
       className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${achievement.color} opacity-5 transition-opacity duration-300 group-hover:opacity-10`}
     />
@@ -68,7 +68,7 @@ const AchievementCard = ({ achievement }) => (
     <div className="relative flex flex-grow flex-col">
       <div className="absolute right-0 top-0">
         <span
-          className={`rounded-full bg-gradient-to-r ${achievement.color} px-3 py-1 text-xs font-medium text-white`}
+          className={`rounded-full bg-gradient-to-r ${achievement.color} px-4 py-1 text-xs font-medium text-white`}
         >
           {achievement.year}
         </span>
@@ -78,7 +78,7 @@ const AchievementCard = ({ achievement }) => (
         {achievement.title}
       </h3>
 
-      <p className="mb-3 font-semibold text-yellow-400">
+      <p className="mb-4 font-semibold text-yellow-400">
         {achievement.organization}
       </p>
 
@@ -101,7 +101,7 @@ const AchievementCard = ({ achievement }) => (
 );
 
 const AchievementNote = () => (
-  <div className="mx-auto max-w-2xl rounded-xl border border-gray-700 bg-gray-800/30 p-4 text-center">
+  <div className="mx-auto max-w-2xl glass-2 rounded-2xl p-4 text-center">
     <p className="text-sm text-gray-400">
       <strong>Note:</strong> All certificates and documents are hosted on
       Google Drive. You can view them directly in the preview or open
@@ -190,7 +190,7 @@ const Achievements = () => {
           display: none;
         }
 
-        @media (min-width: 1024px) and (min-height: 760px) {
+        @media (min-width: 1024px) and (min-height: 860px) {
           .achievement-stacked {
             display: none;
           }
@@ -234,11 +234,11 @@ const Achievements = () => {
         ref={scrollSectionRef}
         className="achievement-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-5">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-6">
           <div className="site-container">
             <AchievementHeader />
 
-            <div className="mt-7 grid grid-cols-3 items-stretch gap-5 xl:gap-6">
+            <div className="mt-8 grid grid-cols-3 items-stretch gap-6 xl:gap-6">
               {desktopCards.map(({ achievement, animation }) => (
                 <motion.div
                   key={achievement.title}

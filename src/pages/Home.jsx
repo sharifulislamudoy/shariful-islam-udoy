@@ -58,6 +58,8 @@ const Home = () => {
           </Suspense>
         </SafeBoundary>
       )}
+      {/* Ambient light: soft colour pools over the black, behind all content. */}
+      <div aria-hidden="true" className="ambient-light pointer-events-none fixed inset-0 z-0" />
 
       <AnimatePresence mode="wait">
         {isLoading ? (

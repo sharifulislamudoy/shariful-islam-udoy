@@ -100,8 +100,8 @@ export default function Projects() {
             <h2 className="text-3xl md:text-5xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
               My Projects
             </h2>
-            <div className="w-24 h-1 mt-3 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500" />
-            <p className="text-gray-300 mt-3 text-sm md:text-base">Scroll down to explore each project</p>
+            <div className="w-24 h-1 mt-4 rounded-full bg-gradient-to-r from-blue-500 to-cyan-500" />
+            <p className="text-gray-300 mt-4 text-sm md:text-base">Scroll down to explore each project</p>
           </div>
           <span className="hidden sm:flex items-center gap-2 text-sm text-cyan-300">
             Explore <ArrowRight size={17} />
@@ -119,7 +119,7 @@ export default function Projects() {
             <div className="portfolio-projects__window">
               <div ref={trackRef} className="portfolio-projects__track">
                 {projects.map((project, index) => (
-                  <article key={project.id || project.title} className="portfolio-projects__card bg-gray-800/50 border border-gray-700/50 rounded-2xl overflow-hidden">
+                  <article key={project.id || project.title} className="portfolio-projects__card glass rounded-2xl overflow-hidden">
                     <div className="portfolio-projects__image">
                       <img src={project.cover || project.screenshots?.[0]} alt={`${project.title} website screenshot`} loading={index === 0 ? 'eager' : 'lazy'} />
                       <span className="portfolio-projects__badge">{project.category}</span>
@@ -127,18 +127,18 @@ export default function Projects() {
                     <div className="portfolio-projects__content">
                       <div>
                         <p className="text-cyan-400 text-xs tracking-widest uppercase mb-2">Project {String(index + 1).padStart(2, '0')}</p>
-                        <h3 className="text-2xl md:text-4xl font-bold text-white mb-3">{project.title}</h3>
+                        <h3 className="text-2xl md:text-4xl font-bold text-white mb-4">{project.title}</h3>
                         <p className="text-gray-300 leading-relaxed portfolio-projects__description">{project.description}</p>
-                        <ul className="portfolio-projects__highlights text-gray-300 mt-5">
+                        <ul className="portfolio-projects__highlights text-gray-300 mt-6">
                           {(project.highlights || project.features?.slice(0, 3) || []).map((item) => (
                             <li key={item}><span className="portfolio-projects__dot" />{item}</li>
                           ))}
                         </ul>
                       </div>
                       <div>
-                        <div className="portfolio-projects__tech mb-5">
+                        <div className="portfolio-projects__tech mb-6">
                           {(project.technologies || []).slice(0, 5).map((tech) => (
-                            <span key={tech} className="px-3 py-1 bg-gray-700/50 text-gray-300 border border-gray-600/50 rounded-full text-xs">{tech}</span>
+                            <span key={tech} className="px-4 py-1 bg-gray-700/50 text-gray-300 border border-gray-600/50 rounded-full text-xs">{tech}</span>
                           ))}
                         </div>
                         <div className="portfolio-projects__actions">

@@ -43,7 +43,7 @@ const educationData = [
 
 const EducationHeader = () => (
   <div className="text-center">
-    <h2 className="mb-3 text-4xl font-bold md:text-5xl">
+    <h2 className="mb-4 text-4xl font-bold md:text-5xl">
       <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
         Education
       </span>
@@ -62,7 +62,7 @@ const EducationCard = ({ edu }) => {
   const Icon = edu.icon;
 
   return (
-    <div className="group relative h-full overflow-hidden rounded-xl border border-gray-700 bg-gray-800/50 p-5 transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
+    <div className="group relative h-full overflow-hidden glass rounded-2xl p-6 transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
       <div
         className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${edu.color} opacity-5 transition-opacity duration-300 group-hover:opacity-10`}
       />
@@ -82,7 +82,7 @@ const EducationCard = ({ edu }) => {
           {edu.institution}
         </p>
 
-        <div className="mb-4 space-y-3">
+        <div className="mb-4 space-y-4">
           <div className="flex items-center gap-2 text-gray-300">
             <Calendar
               size={16}
@@ -221,11 +221,11 @@ const Education = () => {
         ref={scrollSectionRef}
         className="education-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-5">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-6">
           <div className="site-container">
             <EducationHeader />
 
-            <div className="mt-9 grid grid-cols-3 items-stretch gap-5 xl:gap-6">
+            <div className="mt-8 grid grid-cols-3 items-stretch gap-6 xl:gap-6">
               {educationData.map((edu, index) => (
                 <motion.div
                   key={edu.degree}

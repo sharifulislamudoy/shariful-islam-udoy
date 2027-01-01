@@ -3,16 +3,20 @@ import AnimePortrait from './AnimePortrait';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   Bot,
-  Code,
-  Database,
   Download,
-  Palette,
-  Rocket,
   Send,
   User,
 } from 'lucide-react';
 import { answerProjectQuestion } from './projectAssistant';
 import './Hero.css';
+
+// Taken from the site's own content: About (2+ years), Experience
+// (10+ projects delivered) and the Skills list (30 technologies).
+const HERO_STATS = [
+  { value: '2+', label: 'Years experience' },
+  { value: '10+', label: 'Projects delivered' },
+  { value: '30+', label: 'Technologies' },
+];
 
 const roles = [
   'MERN Stack Developer',
@@ -309,6 +313,16 @@ export default function Hero() {
             <span className="hero-stack__caret">|</span>
           </p>
 
+          {/* Numbers first: the facts a recruiter scans for, before the prose. */}
+          <dl className="hero-stack__stats">
+            {HERO_STATS.map((stat) => (
+              <div key={stat.label} className="hero-stack__stat glass-2">
+                <dt>{stat.label}</dt>
+                <dd>{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+
           <p className="hero-stack__intro">
             Passionate about creating innovative web solutions using
             modern technologies. Specializing in MERN stack and Next.js
@@ -323,14 +337,6 @@ export default function Hero() {
             <Download size={18} />
             Download Resume
           </button>
-
-          <div className="hero-stack__icons" aria-hidden="true">
-            {[Code, Database, Palette, Rocket].map((Icon, index) => (
-              <span key={index}>
-                <Icon size={21} />
-              </span>
-            ))}
-          </div>
         </motion.div>
 
         {!isWide && <AnimePortrait className="anime-portrait--inline" />}
