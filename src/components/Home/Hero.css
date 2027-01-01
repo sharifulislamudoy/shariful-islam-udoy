@@ -6,11 +6,6 @@
 .hero-stack__copy { min-width: 0; }
 .hero-stack__name { font-size: var(--fs-display); line-height: 1.15; font-weight: 800; margin: 0 0 16px; }
 .hero-stack__role { min-height: 58px; font: 500 var(--fs-title)/1.35 monospace; color: #60a5fa; margin: 0 0 16px; }
-/* Stats: value big (title size), label small (caption) but read first in the DOM order for screen readers. */
-.hero-stack__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 480px; margin: 0 0 24px; }
-.hero-stack__stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 16px; border-radius: 16px; }
-.hero-stack__stat dd { margin: 0; font-size: var(--fs-title); line-height: 1; font-weight: 700; color: #f9fafb; }
-.hero-stack__stat dt { font-size: var(--fs-caption); line-height: 1.3; color: #9ca3af; }
 .hero-stack__caret { animation: hero-caret 1s steps(1) infinite; }
 .hero-stack__intro { color: #9ca3af; font-size: var(--fs-body); line-height: 1.65; max-width: 600px; margin: 0 0 24px; }
 .hero-stack__resume { display: inline-flex; gap: 8px; align-items: center; border: 0; border-radius: 9px; padding: 16px 16px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #3b82f6, #06b6d4); cursor: pointer; }
