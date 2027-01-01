@@ -5,12 +5,14 @@ import AdminDashboard from "../components/Dashboard";
 import ProtectedRoute from "../Shared/ProtectedRoute";
 import AdminLogin from "../pages/AdminLogin";
 import ProjectDetails from "../components/Project-Details/ProjectDetails";
+import RouteError from "../Shared/RouteError";
 
 
 export const router = createBrowserRouter([
   {
     path: "/",
     Component: Main,
+    ErrorBoundary: RouteError,
     children: [
       {
         index: true,
@@ -33,5 +35,6 @@ export const router = createBrowserRouter([
   {
     path: "/projects/:title",
     element: <ProjectDetails />,
+    ErrorBoundary: RouteError,
   },
 ]);

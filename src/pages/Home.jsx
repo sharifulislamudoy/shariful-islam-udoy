@@ -14,17 +14,20 @@ import SmoothScroll from '../components/3d/SmoothScroll';
 import RainbowRoad from '../components/3d/RainbowRoad';
 import { scrollToTarget } from '../components/3d/scrollState';
 import { recordVisit } from '../Shared/visitCounter';
+import SafeBoundary, { canUseWebGL } from '../Shared/SafeBoundary';
 
 // Start downloading the 3D scene while the intro animation plays.
 const loadScene = () => import('../components/3d/Scene3D');
 const Scene3D = lazy(loadScene);
+// Checked once: without WebGL the site simply runs without the 3D layer.
+const hasWebGL = canUseWebGL();
 
 const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     recordVisit();
-    loadScene();
+    if (hasWebGL) loadScene().catch(() => {});
     const timer = setTimeout(() => setIsLoading(false), 3000);
     return () => clearTimeout(timer);
   }, []);
@@ -48,9 +51,13 @@ const Home = () => {
       />
       {/* Mounted under the intro screen so shaders compile before it lifts. */}
       <SmoothScroll />
-      <Suspense fallback={null}>
-        <Scene3D />
-      </Suspense>
+      {hasWebGL && (
+        <SafeBoundary>
+          <Suspense fallback={null}>
+            <Scene3D />
+          </Suspense>
+        </SafeBoundary>
+      )}
 
       <AnimatePresence mode="wait">
         {isLoading ? (
