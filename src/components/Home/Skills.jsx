@@ -228,7 +228,7 @@ const Skills = () => {
                             gap-2
                             px-4
                             py-2
-                            mb-5
+                            mb-6
                             rounded-full
                             bg-gray-800/70
                             border
@@ -254,7 +254,7 @@ const Skills = () => {
                             md:text-5xl
                             lg:text-6xl
                             font-bold
-                            mb-5
+                            mb-6
                         "
                     >
                         <span
@@ -333,7 +333,7 @@ const Skills = () => {
                         grid-cols-1
                         md:grid-cols-2
                         lg:grid-cols-3
-                        gap-7
+                        gap-8
                     "
                 >
                     {skillCategories.map((category, index) => {
@@ -447,11 +447,8 @@ const Skills = () => {
                                             min-h-[300px]
                                             p-6
                                             rounded-2xl
-                                            bg-gray-900/80
-                                            border
-                                            border-gray-700/80
+                                            glass
                                             group-hover:border-gray-500
-                                            shadow-2xl
                                             transition-colors
                                             duration-300
                                         "
@@ -537,7 +534,7 @@ const Skills = () => {
                                                 flex
                                                 items-center
                                                 justify-center
-                                                mb-5
+                                                mb-6
                                                 bg-gradient-to-br
                                                 ${category.color}
                                                 shadow-lg
@@ -589,7 +586,7 @@ const Skills = () => {
                                                 md:text-2xl
                                                 font-bold
                                                 text-white
-                                                mb-5
+                                                mb-6
                                                 leading-tight
                                             "
                                         >
@@ -645,8 +642,8 @@ const Skills = () => {
                                                             damping: 18,
                                                         }}
                                                         className="
-                                                            px-3
-                                                            py-1.5
+                                                            px-4
+                                                            py-2
                                                             rounded-lg
                                                             bg-gray-800/80
                                                             text-gray-300

@@ -263,7 +263,7 @@ const ContactLocationSection = () => {
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={inView ? { opacity: 1, y: 0 } : {}}
                                     transition={{ delay: 0.8 }}
-                                    className="absolute bottom-4 left-4 bg-black/70 rounded-lg p-3 text-white text-sm"
+                                    className="absolute bottom-4 left-4 bg-black/70 rounded-lg p-4 text-white text-sm"
                                 >
                                     <div className="flex items-center gap-2">
                                         <Navigation size={16} />
@@ -285,7 +285,7 @@ const ContactLocationSection = () => {
                                 className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-2xl p-6 border border-gray-700/50 shadow-xl"
                             >
                                 <div className="flex items-start gap-4 mb-4">
-                                    <div className="bg-blue-500/20 p-3 rounded-xl">
+                                    <div className="bg-blue-500/20 p-4 rounded-xl">
                                         <MapPin className="text-blue-400" size={24} />
                                     </div>
                                     <div>
@@ -322,13 +322,13 @@ const ContactLocationSection = () => {
                                 <h3 className="text-xl font-bold text-white mb-4">
                                     Direct Contact
                                 </h3>
-                                <div className="space-y-3">
+                                <div className="space-y-4">
                                     {contactDetails.map((detail, index) => (
                                         <motion.div
                                             key={index}
                                             variants={itemVariants}
                                             whileHover={{ x: 5 }}
-                                            className="flex items-center gap-3 p-3 rounded-lg bg-gray-800/30 hover:bg-gray-800/50 transition-all duration-300"
+                                            className="flex items-center gap-4 p-4 rounded-lg glass-2 hover:bg-white/10 transition-all duration-300"
                                         >
                                             <div className="bg-blue-500/20 p-2 rounded-lg">
                                                 <detail.icon className="text-blue-400" size={18} />
@@ -358,7 +358,7 @@ const ContactLocationSection = () => {
                         {/* Contact Form */}
                         <motion.div
                             variants={containerVariants}
-                            className="bg-gray-800/50 rounded-2xl p-6 md:p-8 border border-gray-700 shadow-2xl"
+                            className="glass rounded-2xl p-6 md:p-8"
                         >
                             <h3 className="text-2xl font-bold text-white mb-6">Send Me a Message</h3>
 
@@ -366,7 +366,7 @@ const ContactLocationSection = () => {
                                 <motion.div
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="flex items-center gap-3 p-4 mb-6 rounded-lg bg-green-500/20 border border-green-500/50"
+                                    className="flex items-center gap-4 p-4 mb-6 rounded-lg bg-green-500/20 border border-green-500/50"
                                 >
                                     <CheckCircle className="text-green-400" size={20} />
                                     <span className="text-green-400">Message sent successfully! I'll get back to you soon.</span>
@@ -377,7 +377,7 @@ const ContactLocationSection = () => {
                                 <motion.div
                                     initial={{ opacity: 0, y: -10 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    className="flex items-center gap-3 p-4 mb-6 rounded-lg bg-red-500/20 border border-red-500/50"
+                                    className="flex items-center gap-4 p-4 mb-6 rounded-lg bg-red-500/20 border border-red-500/50"
                                 >
                                     <AlertCircle className="text-red-400" size={20} />
                                     <span className="text-red-400">Failed to send message. Please try again.</span>
@@ -399,7 +399,7 @@ const ContactLocationSection = () => {
                                                 value={formData.name}
                                                 onChange={handleInputChange}
                                                 required
-                                                className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                                                className="w-full pl-10 pr-4 py-4 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
                                                 placeholder="Enter your name"
                                             />
                                         </div>
@@ -418,7 +418,7 @@ const ContactLocationSection = () => {
                                                 value={formData.email}
                                                 onChange={handleInputChange}
                                                 required
-                                                className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                                                className="w-full pl-10 pr-4 py-4 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
                                                 placeholder="Enter your email"
                                             />
                                         </div>
@@ -438,7 +438,7 @@ const ContactLocationSection = () => {
                                             value={formData.subject}
                                             onChange={handleInputChange}
                                             required
-                                            className="w-full pl-10 pr-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+                                            className="w-full pl-10 pr-4 py-4 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
                                             placeholder="What's this about?"
                                         />
                                     </div>
@@ -455,7 +455,7 @@ const ContactLocationSection = () => {
                                         onChange={handleInputChange}
                                         required
                                         rows="5"
-                                        className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 resize-none"
+                                        className="w-full px-4 py-4 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 resize-none"
                                         placeholder="Tell me about your project or inquiry..."
                                     />
                                 </motion.div>
@@ -466,7 +466,7 @@ const ContactLocationSection = () => {
                                     variants={itemVariants}
                                     whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
                                     whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
-                                    className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-3 px-6 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+                                    className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-4 px-6 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-4"
                                 >
                                     {isSubmitting ? (
                                         <>
@@ -509,7 +509,7 @@ const ContactLocationSection = () => {
                                     >
                                         <motion.div
                                             whileHover={{ scale: 1.1, rotate: 5 }}
-                                            className={`p-3 rounded-lg bg-gradient-to-r ${link.color} shadow-lg group-hover:shadow-xl transition-all duration-300 mb-2`}
+                                            className={`p-4 rounded-lg bg-gradient-to-r ${link.color} shadow-lg group-hover:shadow-xl transition-all duration-300 mb-2`}
                                         >
                                             <link.icon className="text-white" size={22} />
                                         </motion.div>
@@ -527,7 +527,7 @@ const ContactLocationSection = () => {
                             variants={itemVariants}
                             className="bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/20 rounded-2xl p-6"
                         >
-                            <div className="flex items-center gap-3 mb-3">
+                            <div className="flex items-center gap-4 mb-4">
                                 <Clock className="text-cyan-400" size={22} />
                                 <h4 className="text-lg font-bold text-white">Timezone Information</h4>
                             </div>
@@ -538,7 +538,7 @@ const ContactLocationSection = () => {
                                 {['Asia', 'Europe', 'Australia', 'Middle East', 'North America'].map((region, index) => (
                                     <span
                                         key={index}
-                                        className="px-3 py-1 bg-gray-800/50 rounded-full text-xs text-gray-300"
+                                        className="glass-2 px-4 py-1 rounded-full text-xs text-gray-300"
                                     >
                                         {region}
                                     </span>
@@ -562,7 +562,7 @@ const ContactLocationSection = () => {
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             href="mailto:sharifulislamudoy56@gmail.com"
-                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold px-6 py-3 rounded-full hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300 text-sm md:text-base"
+                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold px-6 py-4 rounded-full hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300 text-sm md:text-base"
                         >
                             <Mail size={18} />
                             Start a Conversation
@@ -571,7 +571,7 @@ const ContactLocationSection = () => {
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             href="tel:+8801995322033"
-                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-semibold px-6 py-3 rounded-full hover:shadow-lg hover:shadow-green-500/30 transition-all duration-300 text-sm md:text-base"
+                            className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-semibold px-6 py-4 rounded-full hover:shadow-lg hover:shadow-green-500/30 transition-all duration-300 text-sm md:text-base"
                         >
                             <Phone size={18} />
                             Call Me Directly

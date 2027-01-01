@@ -64,7 +64,7 @@ const experiences = [
 
 const ExperienceHeader = () => (
   <div className="text-center">
-    <h2 className="mb-3 text-4xl font-bold md:text-5xl">
+    <h2 className="mb-4 text-4xl font-bold md:text-5xl">
       <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
         Experience
       </span>
@@ -83,8 +83,8 @@ const ExperienceCard = ({ experience }) => {
   const Icon = experience.icon;
 
   return (
-    <div className="group flex h-full flex-col rounded-xl border border-gray-700/50 bg-gray-800/50 p-5 transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
-      <div className="mb-4 flex items-start gap-3">
+    <div className="group flex h-full flex-col glass rounded-2xl p-6 transition-colors duration-300 hover:border-blue-500/40 xl:p-6">
+      <div className="mb-4 flex items-start gap-4">
         <div className="shrink-0 rounded-lg bg-gradient-to-r from-blue-500 to-cyan-500 p-2">
           <Icon className="text-white" size={20} />
         </div>
@@ -100,7 +100,7 @@ const ExperienceCard = ({ experience }) => {
         </div>
       </div>
 
-      <div className="mb-4 flex-grow space-y-2 xl:space-y-3">
+      <div className="mb-4 flex-grow space-y-2 xl:space-y-4">
         <div className="flex items-center gap-2 text-gray-300">
           <Calendar className="shrink-0 text-blue-400" size={16} />
           <span className="text-sm">{experience.period}</span>
@@ -128,7 +128,16 @@ const ExperienceCard = ({ experience }) => {
                 size={14}
               />
               <span className="text-sm text-green-300">
-                {achievement}
+                {/* Lead with the number: the metric stands out from the words. */}
+                {achievement.split(/(\d+%|\d+\+)/).map((part, i) =>
+                  /^\d/.test(part) ? (
+                    <strong key={i} className="font-semibold text-white">
+                      {part}
+                    </strong>
+                  ) : (
+                    part
+                  )
+                )}
               </span>
             </div>
           ))}
@@ -153,7 +162,7 @@ const ExperienceCard = ({ experience }) => {
 
 const ExperienceFooter = () => (
   <div className="text-center">
-    <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-gray-700/50 bg-gray-800/50 px-5 py-3">
+    <div className="inline-flex max-w-full items-center gap-2 glass-2 rounded-full px-6 py-4">
       <TrendingUp className="shrink-0 text-cyan-400" size={20} />
 
       <span className="text-sm text-gray-300 md:text-base">
@@ -235,7 +244,7 @@ const Experience = () => {
           display: none;
         }
 
-        @media (min-width: 1024px) and (min-height: 680px) {
+        @media (min-width: 1024px) and (min-height: 820px) {
           .experience-stacked {
             display: none;
           }
@@ -282,11 +291,11 @@ const Experience = () => {
         ref={scrollSectionRef}
         className="experience-scroll relative h-[500vh] bg-gradient-to-br from-gray-950/30 via-transparent to-gray-950/30"
       >
-        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-5">
+        <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-20 pb-6">
           <div className="site-container">
             <ExperienceHeader />
 
-            <div className="mt-8 grid grid-cols-3 items-stretch gap-5 xl:gap-6">
+            <div className="mt-8 grid grid-cols-3 items-stretch gap-6 xl:gap-6">
               {experiences.map((experience, index) => (
                 <motion.div
                   key={experience.id}
@@ -298,7 +307,7 @@ const Experience = () => {
               ))}
             </div>
 
-            <div className="mt-7">
+            <div className="mt-8">
               <ExperienceFooter />
             </div>
           </div>

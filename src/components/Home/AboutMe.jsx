@@ -168,7 +168,7 @@ const AboutMe = () => {
                                 variants={floatItemVariants}
                                 initial="hidden"
                                 animate={inView ? "visible" : "hidden"}
-                                className="absolute -top-4 -right-4 bg-blue-500 rounded-lg p-3 shadow-lg z-20"
+                                className="absolute -top-4 -right-4 bg-blue-500 rounded-lg p-4 shadow-lg z-20"
                             >
                                 <Code className="text-white" size={20} />
                             </motion.div>
@@ -178,7 +178,7 @@ const AboutMe = () => {
                                 variants={floatItemVariants}
                                 initial="hidden"
                                 animate={inView ? "visible" : "hidden"}
-                                className="absolute -bottom-4 -left-4 bg-cyan-500 rounded-lg p-3 shadow-lg z-20"
+                                className="absolute -bottom-4 -left-4 bg-cyan-500 rounded-lg p-4 shadow-lg z-20"
                             >
                                 <Database className="text-white" size={20} />
                             </motion.div>
@@ -230,7 +230,7 @@ const AboutMe = () => {
                         <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
-                                className="flex items-center gap-3 text-gray-300"
+                                className="flex items-center gap-4 text-gray-300"
                             >
                                 <MapPin className="text-blue-400" size={20} />
                                 <span>Bangladesh</span>
@@ -238,7 +238,7 @@ const AboutMe = () => {
 
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
-                                className="flex items-center gap-3 text-gray-300"
+                                className="flex items-center gap-4 text-gray-300"
                             >
                                 <GraduationCap className="text-cyan-400" size={20} />
                                 <span>BSc Mathematics - Dhaka College</span>
@@ -246,7 +246,7 @@ const AboutMe = () => {
 
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
-                                className="flex items-center gap-3 text-gray-300"
+                                className="flex items-center gap-4 text-gray-300"
                             >
                                 <Mail className="text-blue-400" size={20} />
                                 <span>sharifulislamudoy56@gmail.com</span>
@@ -254,7 +254,7 @@ const AboutMe = () => {
 
                             <motion.div
                                 whileHover={{ scale: 1.02 }}
-                                className="flex items-center gap-3 text-gray-300"
+                                className="flex items-center gap-4 text-gray-300"
                             >
                                 <Phone className="text-cyan-400" size={20} />
                                 <span>+880 19953 22033</span>
